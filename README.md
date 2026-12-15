@@ -54,7 +54,7 @@ There's no `migrate` step: Django has no database here, so there are no
 migrations. If an old `db.sqlite3` file is still in the folder you can delete
 it, because nothing uses it.
 
-Run the tests with `python manage.py test` (71 tests). They use an in-memory copy of the
+Run the tests with `python manage.py test` (77 tests). They use an in-memory copy of the
 data and never touch your real Firestore database.
 
 ## Make yourself an admin
@@ -82,7 +82,8 @@ admins from the admin pages.
 | `/contact/` | Help and contact form |
 | `/teach/` | A teacher's courses, with student counts |
 | `/teach/new/`, `/teach/<slug>/edit/` | Create or edit a course and its modules |
-| `/admin/` | Admin overview; also `people/`, `courses/` and `messages/` |
+| `/admin/login/` | Admin sign-in (admin accounts only) |
+| `/admin/` | Admin overview; also `people/`, `courses/` and `messages/` (the old `/admin-panel/` address redirects here) |
 | `/accounts/register/`, `/accounts/login/` | Sign up and sign in |
 | `/accounts/password-reset/` | Forgot password (Firebase sends the email) |
 | `/accounts/firebase/session/` | Where the browser sends the Firebase token (not a page) |
@@ -97,8 +98,10 @@ learnspace/         (this repository)
     store.py        every read and write to Firestore
     seed.py         the six starter courses
   accounts/         Firebase sign-in: auth.py (sessions, request.user),
-                    firebase.py (Firebase Admin SDK), views.py
-  courses/          course pages, enrolment, progress, seed_firestore command
+                    firebase.py (Firebase Admin SDK), views.py,
+                    admin_panel.py (the /admin/ pages), make_admin command
+  courses/          course pages, enrolment, progress, seed_firestore command,
+                    teach.py (the teachers' /teach/ pages)
   contact/          contact form
   templates/        the HTML pages, made from the original files
   static/js/        the original scripts, plus firebase-auth.js
@@ -147,8 +150,8 @@ Common jobs in the Firebase console (**Firestore Database > Data**):
 - **Make someone an admin:** set `is_staff` to true on their `users` document.
   Admins can also edit any teacher's course from its page.
 - **Change an account's type:** set `role` to `teacher` or `student` on their
-  `users` document. Anyone can sign up as a teacher; if you'd rather approve
-  teachers yourself, this is where you'd do it.
+  `users` document. New teachers wait until `teacher_approved` is true; the
+  **People** admin page has an Approve button for this.
 
 ### How sign-in works
 
