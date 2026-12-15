@@ -1,7 +1,7 @@
 # LearnSpace backend (Django + Firebase)
 
-A Python and Django backend for the LearnSpace site. It serves the same pages
-as the static HTML files in the folder above, and makes them work. Firebase
+A Python and Django backend for the LearnSpace online learning site. It turns
+the original static HTML pages into a working site. Firebase
 does both jobs a database would: **Firebase Authentication** for accounts and
 **Cloud Firestore** for all data. There is no SQLite or any other local
 database.
@@ -23,7 +23,8 @@ You need Python 3.10 or newer (`python --version`), and the two Firebase files
 next to `manage.py` (see "Firebase" below).
 
 ```powershell
-cd $HOME\Desktop\lms\backend
+git clone https://github.com/MoizUmer0/learnspace.git
+cd learnspace
 python -m venv .venv
 .venv\Scripts\activate
 pip install -r requirements.txt
@@ -36,10 +37,11 @@ Then open http://localhost:8000/.
 On macOS or Linux, use `source .venv/bin/activate` in place of the
 `.venv\Scripts\activate` line.
 
-There's no `migrate` step any more, and if an old `db.sqlite3` file is still
-in the folder you can delete it: nothing uses it.
+There's no `migrate` step: Django has no database here, so there are no
+migrations. If an old `db.sqlite3` file is still in the folder you can delete
+it, because nothing uses it.
 
-Run the tests with `python manage.py test`. They use an in-memory copy of the
+Run the tests with `python manage.py test` (33 tests). They use an in-memory copy of the
 data and never touch your real Firestore database.
 
 ## Pages
@@ -59,7 +61,7 @@ data and never touch your real Firestore database.
 ## Project layout
 
 ```
-backend/
+learnspace/         (this repository)
   manage.py
   learnspace/
     settings.py     settings
@@ -140,9 +142,25 @@ script in `templates/base.html` with a proper Tailwind build.
 
 ## Notes
 
-- The original HTML files in the `lms` folder were not changed. The Django
-  versions of the pages live in `backend/templates/`.
+- The Django versions of the original HTML pages live in `templates/`. The
+  original static files are not part of this repository.
 - The module titles and one-line summaries of the six starter courses were
   written as placeholders. Edit them in the Firebase console.
 - Without the Firebase files the site still opens, but nobody can sign in and
   course data is only kept in memory.
+
+## Troubleshooting
+
+- **"Your sign-in could not be confirmed. Please try again."** Check the
+  computer's clock first. Firebase rejects sign-in tokens when the clock is
+  more than a minute off ("Token used too early" in the server log). On
+  Windows, open Settings > Time & language > Date & time and press
+  **Sync now**.
+- **`runserver` fails with `AttributeError: module 'accounts.models' has no
+  attribute ...`** An old `migrations` folder from the SQLite version is still
+  there. Delete the `migrations` folders in `accounts`, `courses` and
+  `contact`; they are no longer used.
+- **Courses page is empty.** Run `python manage.py seed_firestore`.
+- **Data disappears when the server restarts.** The Firebase key file is
+  missing, so the site is keeping data in memory. Put
+  `firebase-service-account.json` next to `manage.py`.
