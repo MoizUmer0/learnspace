@@ -86,6 +86,11 @@ async function startSession(form, user, extra) {
   window.location.assign(data.redirect);
 }
 
+function chosenRole(form) {
+  const picked = form.querySelector('[name="role"]:checked');
+  return picked ? picked.value : '';
+}
+
 function value(form, name) {
   const field = form.querySelector('[name="' + name + '"]');
   if (!field) return '';
@@ -111,7 +116,7 @@ if (loginForm) {
     event.preventDefault();
     run(loginForm, async function () {
       const cred = await signInWithEmailAndPassword(auth, value(loginForm, 'email'), loginForm.querySelector('[name="password"]').value);
-      await startSession(loginForm, cred.user, { remember: value(loginForm, 'remember_me') });
+      await startSession(loginForm, cred.user, { remember: value(loginForm, 'remember_me'), role: chosenRole(loginForm) });
     });
   });
 }
@@ -141,6 +146,7 @@ if (registerForm) {
         firstName: first,
         lastName: last,
         interest: value(registerForm, 'interest'),
+        role: chosenRole(registerForm),
         remember: true,
       });
     });
@@ -153,7 +159,7 @@ document.querySelectorAll('[data-firebase-google]').forEach(function (button) {
   button.addEventListener('click', function () {
     run(form, async function () {
       const cred = await signInWithPopup(auth, new GoogleAuthProvider());
-      const extra = { remember: true };
+      const extra = { remember: true, role: chosenRole(form) };
       if (form.dataset.firebaseForm === 'register') extra.interest = value(form, 'interest');
       if (form.dataset.firebaseForm === 'login') extra.remember = value(form, 'remember_me');
       await startSession(form, cred.user, extra);

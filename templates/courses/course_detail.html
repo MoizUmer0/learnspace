@@ -7,6 +7,10 @@
           / <a href="{% url 'courses:list' %}" class="text-[#176b52] no-underline hover:text-[#0e4433]">Courses</a>
           / {{ course.title }}
         </div>
+        {% if is_owner %}<div class="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-[9px] border border-solid border-[#e6d6ae] bg-[#fbf6e9] px-4 py-3 text-sm text-[#6b5520]">
+          <span>{% if course.is_published %}This is your course. Students see it like this.{% else %}<strong>Draft:</strong> only you can see this course until you publish it.{% endif %}</span>
+          <a href="{% url 'teach:edit' course.slug %}" class="font-semibold text-[#176b52] no-underline hover:text-[#0e4433]">Edit course</a>
+        </div>{% endif %}
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div class="lg:col-span-7">
             <span class="inline-flex whitespace-nowrap rounded-md bg-[#edf4e9] px-2.5 py-[3px] text-xs font-semibold text-[#176b52]">{{ course.get_category_display }}</span>

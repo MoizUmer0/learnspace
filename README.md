@@ -8,8 +8,15 @@ database.
 
 - **Accounts:** sign up, sign in (email and password, or Google), "Keep me
   signed in", sign out and "Forgot password?", all through Firebase.
-- **Courses:** stored in Firestore and edited in the Firebase console. Each
-  course has a page with its modules.
+- **Student and teacher accounts:** a slider on the sign-in and sign-up pages
+  picks the account type. Signing in with the slider on the wrong side is
+  refused with a message saying which way to move it.
+- **Teaching:** teachers get a **My teaching** page (`/teach/`) where they
+  create courses, add, rename, reorder and remove modules, and publish or keep
+  a course as a draft. They can only edit their own courses.
+- **Courses:** stored in Firestore. Teachers' courses come from the site; the
+  six starter courses can be edited in the Firebase console. Each course has a
+  page with its modules.
 - **Enrolment and progress:** signed-in students enroll in a course, tick off
   modules, and see their progress under **My learning**.
 - **Contact form:** messages are saved to Firestore. An email notification can
@@ -41,7 +48,7 @@ There's no `migrate` step: Django has no database here, so there are no
 migrations. If an old `db.sqlite3` file is still in the folder you can delete
 it, because nothing uses it.
 
-Run the tests with `python manage.py test` (38 tests). They use an in-memory copy of the
+Run the tests with `python manage.py test` (55 tests). They use an in-memory copy of the
 data and never touch your real Firestore database.
 
 ## Pages
@@ -54,6 +61,8 @@ data and never touch your real Firestore database.
 | `/courses/<slug>/` | One course, with enroll button and modules |
 | `/courses/my-learning/` | The signed-in student's courses and progress |
 | `/contact/` | Help and contact form |
+| `/teach/` | A teacher's courses, with student counts |
+| `/teach/new/`, `/teach/<slug>/edit/` | Create or edit a course and its modules |
 | `/accounts/register/`, `/accounts/login/` | Sign up and sign in |
 | `/accounts/password-reset/` | Forgot password (Firebase sends the email) |
 | `/accounts/firebase/session/` | Where the browser sends the Firebase token (not a page) |
@@ -101,8 +110,8 @@ On a server you can use environment variables instead: `FIREBASE_WEB_CONFIG`
 
 | Collection | One document per | Fields |
 | --- | --- | --- |
-| `users` | student (ID = Firebase user ID) | email, first_name, last_name, interest, is_active, is_staff, created_at, last_login |
-| `courses` | course (ID = its web address, e.g. `python-essentials`) | title, category (`development`, `design` or `data`), level, instructor, summary, description, hours, icon, card_background, card_text, is_published, is_featured, sort_order, modules (list of `{id, title, summary}`) |
+| `users` | student or teacher (ID = Firebase user ID) | email, first_name, last_name, interest, role (`student` or `teacher`; missing means student), is_active, is_staff, created_at, last_login |
+| `courses` | course (ID = its web address, e.g. `python-essentials`) | title, category (`development`, `design` or `data`), level, instructor, summary, description, hours, icon, card_background, card_text, is_published, is_featured, sort_order, modules (list of `{id, title, summary}`), owner_uid (the teacher who made it in the site) |
 | `enrollments` | student + course (`<user ID>__<course>`) | user_key, user_email, course_slug, course_title, enrolled_at, completed_modules |
 | `contact_messages` | message | name, email, subject, message, user_key, created_at, is_resolved |
 
@@ -116,6 +125,10 @@ Common jobs in the Firebase console (**Firestore Database > Data**):
   They're signed out on their next page load. (You can also disable them under
   Authentication > Users.)
 - **Make someone an admin:** set `is_staff` to true on their `users` document.
+  Admins can also edit any teacher's course from its page.
+- **Change an account's type:** set `role` to `teacher` or `student` on their
+  `users` document. Anyone can sign up as a teacher; if you'd rather approve
+  teachers yourself, this is where you'd do it.
 
 ### How sign-in works
 

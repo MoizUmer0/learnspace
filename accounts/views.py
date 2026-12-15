@@ -12,7 +12,7 @@ from django.views.decorators.http import require_POST
 from learnspace.store import get_store, now
 
 from . import firebase as fb
-from .auth import login, logout
+from .auth import ROLES, login, logout
 
 logger = logging.getLogger(__name__)
 
@@ -28,9 +28,14 @@ def _safe_next(request, target=None):
     return None
 
 
+def home_for(user):
+    """Where someone lands after signing in."""
+    return reverse("teach:dashboard") if getattr(user, "is_teacher", False) else reverse("courses:dashboard")
+
+
 def _sign_in_page(request, template):
     if request.user.is_authenticated:
-        return redirect("courses:dashboard")
+        return redirect(home_for(request.user))
     error = None
     if not settings.FIREBASE_ENABLED:
         error = "Sign-in isn't set up yet: the Firebase files are missing on the server."
@@ -38,7 +43,8 @@ def _sign_in_page(request, template):
         # The Firebase script on the page handles the form.
         error = "Please enable JavaScript to sign in."
     form = {"non_field_errors": [error] if error else []}
-    return render(request, template, {"form": form, "next": _safe_next(request) or ""})
+    role = request.GET.get("role") if request.GET.get("role") in ROLES else "student"
+    return render(request, template, {"form": form, "next": _safe_next(request) or "", "role": role})
 
 
 def register(request):
@@ -86,6 +92,10 @@ def firebase_session(request):
     if not email:
         return _json_error("This account has no email address, so it can't be used here.")
 
+    chosen_role = payload.get("role")
+    if chosen_role not in ROLES:
+        chosen_role = None
+
     store = get_store()
     profile = store.get_user(uid)
     created = profile is None
@@ -99,19 +109,28 @@ def firebase_session(request):
             interest = "other"
         profile = {
             "email": email, "first_name": first, "last_name": last, "interest": interest,
-            "is_active": True, "is_staff": False,
+            "role": chosen_role or "student", "is_active": True, "is_staff": False,
         }
         store.create_user(uid, profile)
     else:
         if not profile.get("is_active", True):
             return _json_error("This account has been turned off. Please contact us.", 403)
+        role = profile.get("role") if profile.get("role") in ROLES else "student"
+        if chosen_role and chosen_role != role:
+            other = "Teacher" if role == "teacher" else "Student"
+            return _json_error(
+                f"This is a {role} account. Move the slider to {other} and sign in again.", 403
+            )
         if profile.get("email") != email:
             store.save_user_profile(uid, {"email": email})
 
     login(request, uid, remember=bool(payload.get("remember")))
     store.save_user_profile(uid, {"last_login": now()})
 
-    target = _safe_next(request, payload.get("next")) or reverse("courses:dashboard")
+    is_teacher = (profile.get("role") == "teacher")
+    target = _safe_next(request, payload.get("next")) or (
+        reverse("teach:dashboard") if is_teacher else reverse("courses:dashboard")
+    )
     name = profile.get("first_name") or email
     if created:
         messages.success(request, f"Welcome to LearnSpace, {name}! Your account is ready.")

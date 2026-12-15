@@ -14,6 +14,8 @@
 
           <form method="post"{% if firebase_enabled %} data-firebase-form="register"{% endif %}>
             {% csrf_token %}
+            {% include "accounts/_role_switch.html" %}
+            <p data-role-only="teacher" hidden class="-mt-2 mb-5 text-sm text-[#65756d]">Teacher accounts can create courses and add modules for students.</p>
             {% if firebase_enabled %}<div data-firebase-error hidden tabindex="-1" role="alert" class="mb-4 rounded-[9px] border border-solid border-[#e7c3bb] bg-[#fbeeea] px-4 py-3 text-sm text-[#8a3b2b]"></div>{% endif %}
             <input type="hidden" name="next" value="{{ next }}" />
             {% if form.non_field_errors %}<div class="mb-4 rounded-[9px] border border-solid border-[#e7c3bb] bg-[#fbeeea] px-4 py-3 text-sm text-[#8a3b2b]">{{ form.non_field_errors.0 }}</div>{% endif %}
@@ -73,7 +75,7 @@
                 />{% if form.email.errors %}<p class="mt-1 mb-0 text-xs text-[#a33a2a]">{{ form.email.errors.0 }}</p>{% endif %}
               </div>
 
-              <div>
+              <div data-role-only="student">
                 <label
                   class="block text-sm font-semibold mb-1"
                   for="signup-interest"
@@ -135,7 +137,7 @@
                     required
                   name="accept_terms"{% if form.accept_terms.value %} checked{% endif %} />
                   <span class="text-xs leading-relaxed">
-                    I agree to the LearnSpace terms of service and acknowledge the privacy guidelines for students.
+                    I agree to the LearnSpace terms of service and acknowledge the privacy guidelines.
                   </span>
                 </label>
               {% if form.accept_terms.errors %}<p class="mt-1 mb-0 text-xs text-[#a33a2a]">{{ form.accept_terms.errors.0 }}</p>{% endif %}
@@ -147,7 +149,7 @@
                 type="submit"
                 class="w-full rounded-[9px] border border-solid px-[1.15rem] py-[0.75rem] text-center text-sm font-semibold leading-normal transition-colors motion-reduce:transition-none border-[#176b52] bg-[#176b52] !text-white hover:border-[#10513f] hover:bg-[#10513f] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4"
               >
-                Create student account
+                <span data-role-text data-student-text="Create student account" data-teacher-text="Create teacher account">Create student account</span>
               </button>
             </div>
           </form>

@@ -40,7 +40,12 @@ def course_list(request):
 
 
 def course_detail(request, slug):
-    course = _course_or_404(slug)
+    course = get_store().get_course(slug, published_only=False)
+    is_owner = course is not None and request.user.is_authenticated and (
+        course.owner_uid == request.user.uid or request.user.is_staff
+    )
+    if course is None or not (course.is_published or is_owner):
+        raise Http404("No such course.")
     enrollment = None
     if request.user.is_authenticated:
         enrollment = get_store().get_enrollment(user_key(request.user), course)
@@ -52,6 +57,7 @@ def course_detail(request, slug):
             "modules": course.modules,
             "enrollment": enrollment,
             "completed_ids": enrollment.completed_modules if enrollment else set(),
+            "is_owner": is_owner,
         },
     )
 

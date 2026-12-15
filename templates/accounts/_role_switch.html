@@ -1,0 +1,35 @@
+<div class="role-switch" role="radiogroup" aria-label="Account type" data-role-switch>
+  <input type="radio" id="role-student" name="role" value="student"{% if role != 'teacher' %} checked{% endif %} />
+  <label for="role-student">Student</label>
+  <input type="radio" id="role-teacher" name="role" value="teacher"{% if role == 'teacher' %} checked{% endif %} />
+  <label for="role-teacher">Teacher</label>
+  <span class="role-switch__thumb" aria-hidden="true"></span>
+</div>
+<style>
+  .role-switch { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin-bottom: 1.5rem; padding: 4px; border-radius: 999px; background: #edf4e9; }
+  .role-switch input { position: absolute; opacity: 0; pointer-events: none; }
+  .role-switch label { position: relative; z-index: 1; padding: 0.6rem 0; border-radius: 999px; text-align: center; font-size: 0.875rem; font-weight: 600; color: #366047; cursor: pointer; transition: color 0.2s; }
+  .role-switch__thumb { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 999px; background: #176b52; box-shadow: 0 1px 3px #18352d33; transition: transform 0.25s ease; }
+  .role-switch input:checked + label { color: #fff; }
+  .role-switch #role-teacher:checked ~ .role-switch__thumb { transform: translateX(100%); }
+  .role-switch input:focus-visible + label { outline: 3px solid #a77a25; outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .role-switch__thumb, .role-switch label { transition: none; } }
+</style>
+<script>
+  // Shows the fields and wording for the chosen account type.
+  (function () {
+    var switcher = document.currentScript.previousElementSibling.previousElementSibling;
+    var card = switcher.closest('[data-firebase-card]') || document;
+    function update() {
+      var teacher = switcher.querySelector('#role-teacher').checked;
+      card.querySelectorAll('[data-role-only]').forEach(function (el) {
+        el.hidden = el.getAttribute('data-role-only') !== (teacher ? 'teacher' : 'student');
+      });
+      card.querySelectorAll('[data-role-text]').forEach(function (el) {
+        el.textContent = el.getAttribute(teacher ? 'data-teacher-text' : 'data-student-text');
+      });
+    }
+    switcher.addEventListener('change', update);
+    update();
+  })();
+</script>

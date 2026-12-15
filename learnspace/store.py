@@ -8,15 +8,16 @@ Firestore layout:
     courses/{slug}
         title, category, level, instructor, summary, description, hours,
         icon, card_background, card_text, is_published, is_featured,
-        sort_order, modules: [{id, title, summary}], created_at, updated_at
+        sort_order, modules: [{id, title, summary}], owner_uid (the teacher
+        who made it in the site, if any), created_at, updated_at
     enrollments/{user_key}__{slug}
         user_key, user_email, course_slug, course_title, enrolled_at,
         completed_modules: [module ids]
     contact_messages/{auto id}
         name, email, subject, message, user_key, created_at, is_resolved
     users/{firebase uid}
-        email, first_name, last_name, interest, is_active, is_staff,
-        created_at, updated_at, last_login
+        email, first_name, last_name, interest, role ("student" or
+        "teacher"), is_active, is_staff, created_at, updated_at, last_login
 
 There is no local database at all: sign-in sessions are kept in a signed
 cookie that only holds the Firebase user ID (see accounts/auth.py).
@@ -41,6 +42,13 @@ logger = logging.getLogger(__name__)
 
 CATEGORIES = {"development": "Development", "design": "Design", "data": "Data"}
 LEVELS = {"beginner": "Beginner", "intermediate": "Intermediate", "advanced": "Advanced"}
+
+# Card colours (background, text) for courses teachers create in the site.
+CATEGORY_COLOURS = {
+    "development": ("#e6eedf", "#366047"),
+    "design": ("#ede8f4", "#766294"),
+    "data": ("#deedf1", "#487383"),
+}
 
 COURSES = "courses"
 ENROLLMENTS = "enrollments"
@@ -86,6 +94,7 @@ class Course:
     is_featured: bool = False
     sort_order: int = 0
     modules: list[Module] = field(default_factory=list)
+    owner_uid: str = ""
 
     @classmethod
     def from_dict(cls, slug, data):
@@ -109,6 +118,7 @@ class Course:
             is_featured=bool(data.get("is_featured", False)),
             sort_order=int(data.get("sort_order") or 0),
             modules=modules,
+            owner_uid=data.get("owner_uid", ""),
         )
 
     def to_dict(self):
@@ -127,6 +137,7 @@ class Course:
             "is_featured": self.is_featured,
             "sort_order": self.sort_order,
             "modules": [{"id": m.id, "title": m.title, "summary": m.summary} for m in self.modules],
+            "owner_uid": self.owner_uid,
         }
 
     def __str__(self):
@@ -217,6 +228,23 @@ class FirestoreStore:
         except AlreadyExists:
             return False
         return True
+
+    def update_course(self, course):
+        """Saves changes to a course that exists, keeping its created_at."""
+        self.db.collection(COURSES).document(course.slug).update({**course.to_dict(), "updated_at": now()})
+
+    def list_courses_by_owner(self, owner_uid):
+        """A teacher's own courses, published or not."""
+        from google.cloud.firestore_v1.base_query import FieldFilter
+
+        query = self.db.collection(COURSES).where(filter=FieldFilter("owner_uid", "==", owner_uid))
+        return _sort_courses(Course.from_dict(d.id, d.to_dict()) for d in query.stream())
+
+    def count_enrollments(self, slug):
+        from google.cloud.firestore_v1.base_query import FieldFilter
+
+        query = self.db.collection(ENROLLMENTS).where(filter=FieldFilter("course_slug", "==", slug))
+        return int(query.count().get()[0][0].value)
 
     # Enrolments
     def _enrollment_ref(self, key, slug):
@@ -341,6 +369,18 @@ class MemoryStore:
                 return False
             self.courses[course.slug] = {**course.to_dict(), "created_at": now(), "updated_at": now()}
             return True
+
+    def update_course(self, course):
+        with self._lock:
+            created = self.courses.get(course.slug, {}).get("created_at", now())
+            self.courses[course.slug] = {**course.to_dict(), "created_at": created, "updated_at": now()}
+
+    def list_courses_by_owner(self, owner_uid):
+        return [c for c in self.list_courses(published_only=False) if c.owner_uid == owner_uid]
+
+    def count_enrollments(self, slug):
+        with self._lock:
+            return sum(1 for d in self.enrollments.values() if d["course_slug"] == slug)
 
     def get_enrollment(self, key, course):
         with self._lock:

@@ -63,7 +63,8 @@
             {% csrf_token %}
             <button type="submit" class="cursor-pointer border-0 bg-transparent p-0 hidden lg:inline text-xs font-semibold text-[#176b52] no-underline hover:text-[#0e4433] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4">Sign out</button>
           </form>
-          <a href="{% url 'courses:dashboard' %}" class="inline-block rounded-[9px] border border-solid px-[1.15rem] py-[0.7rem] text-center text-sm font-semibold leading-normal transition-colors motion-reduce:transition-none border-[#176b52] bg-[#176b52] !text-white hover:border-[#10513f] hover:bg-[#10513f] text-[#176b52] no-underline hover:text-[#0e4433] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4">My learning</a>
+          {% if user.is_teacher %}<a href="{% url 'courses:dashboard' %}" class="hidden lg:inline text-xs font-semibold text-[#176b52] no-underline hover:text-[#0e4433] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4">My learning</a>{% endif %}
+          <a href="{% if user.is_teacher %}{% url 'teach:dashboard' %}{% else %}{% url 'courses:dashboard' %}{% endif %}" class="inline-block rounded-[9px] border border-solid px-[1.15rem] py-[0.7rem] text-center text-sm font-semibold leading-normal transition-colors motion-reduce:transition-none border-[#176b52] bg-[#176b52] !text-white hover:border-[#10513f] hover:bg-[#10513f] text-[#176b52] no-underline hover:text-[#0e4433] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4">{% if user.is_teacher %}My teaching{% else %}My learning{% endif %}</a>
           {% else %}
           <a href="{% url 'accounts:login' %}" class="hidden lg:inline text-xs font-semibold text-[#176b52] no-underline hover:text-[#0e4433] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4{% if request.resolver_match.view_name == 'accounts:login' %} font-bold{% endif %}">Sign in</a>
           <a href="{% url 'accounts:register' %}" class="inline-block rounded-[9px] border border-solid px-[1.15rem] py-[0.7rem] text-center text-sm font-semibold leading-normal transition-colors motion-reduce:transition-none border-[#176b52] bg-[#176b52] !text-white hover:border-[#10513f] hover:bg-[#10513f] text-[#176b52] no-underline hover:text-[#0e4433] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4">Get started</a>
@@ -131,7 +132,11 @@
               href="{% url 'courses:dashboard' %}"
               class="text-[#176b52] no-underline hover:text-[#0e4433] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4 mb-2 block !text-[#65756d]"
               >Student dashboard</a
-            >{% if user.is_staff %}<a
+            >{% if user.is_teacher %}<a
+              href="{% url 'teach:dashboard' %}"
+              class="text-[#176b52] no-underline hover:text-[#0e4433] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4 mb-2 block !text-[#65756d]"
+              >Teaching dashboard</a
+            >{% endif %}{% if user.is_staff %}<a
               href="{{ firebase_console_url }}" target="_blank" rel="noopener"
               class="text-[#176b52] no-underline hover:text-[#0e4433] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4 mb-2 block !text-[#65756d]"
               >Admin dashboard</a

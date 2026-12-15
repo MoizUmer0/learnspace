@@ -8,18 +8,21 @@ or any other local database.
 
 To turn someone off, set `is_active` to false on their document in
 Firestore > users. To show the "Admin" link for someone, set `is_staff` to
-true there.
+true there. `role` is "student" or "teacher"; teachers can create and edit
+their own courses under /teach/.
 """
 
 from dataclasses import dataclass
 from urllib.parse import urlencode
 
+from django.http import Http404
 from django.middleware.csrf import rotate_token
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils.functional import SimpleLazyObject
 
 SESSION_KEY = "firebase_uid"
+ROLES = ("student", "teacher")
 
 
 @dataclass
@@ -29,6 +32,7 @@ class SiteUser:
     first_name: str = ""
     last_name: str = ""
     interest: str = "other"
+    role: str = "student"
     is_staff: bool = False
     is_active: bool = True
 
@@ -43,9 +47,14 @@ class SiteUser:
             first_name=data.get("first_name", ""),
             last_name=data.get("last_name", ""),
             interest=data.get("interest", "other"),
+            role=data.get("role") if data.get("role") in ROLES else "student",
             is_staff=bool(data.get("is_staff", False)),
             is_active=bool(data.get("is_active", True)),
         )
+
+    @property
+    def is_teacher(self):
+        return self.role == "teacher"
 
     def get_full_name(self):
         return f"{self.first_name} {self.last_name}".strip()
@@ -60,6 +69,8 @@ class SiteUser:
 class AnonymousUser:
     uid = None
     email = first_name = last_name = ""
+    role = ""
+    is_teacher = False
     is_staff = False
     is_active = False
     is_authenticated = False
@@ -113,6 +124,20 @@ def login_required(view):
     def wrapper(request, *args, **kwargs):
         if not request.user.is_authenticated:
             return redirect(f"{reverse('accounts:login')}?{urlencode({'next': request.get_full_path()})}")
+        return view(request, *args, **kwargs)
+
+    wrapper.__name__ = view.__name__
+    wrapper.__doc__ = view.__doc__
+    return wrapper
+
+
+def teacher_required(view):
+    """Signed-in teachers only. Students get a "page not found"."""
+
+    @login_required
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_teacher:
+            raise Http404("This page is for teacher accounts.")
         return view(request, *args, **kwargs)
 
     wrapper.__name__ = view.__name__
