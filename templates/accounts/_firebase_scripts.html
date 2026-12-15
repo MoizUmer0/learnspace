@@ -1,0 +1,9 @@
+{% load static %}
+{% if firebase_enabled %}
+{{ firebase_web_config|json_script:"firebase-config" }}
+<div id="firebase-settings" hidden
+     data-sdk-version="{{ firebase_sdk_version }}"
+     data-session-url="{% url 'accounts:firebase_session' %}"
+     data-next="{{ next|default:'' }}"></div>
+<script type="module" src="{% static 'js/firebase-auth.js' %}"></script>
+{% endif %}

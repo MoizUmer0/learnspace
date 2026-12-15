@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}About LearnSpace{% endblock %}
+{% block content %}      <div
+        class="pt-12 pb-7 mx-auto max-w-[1240px] px-5 sm:px-7"
+      >
+        <div class="mb-[22px] text-sm text-[#65756d]">
+          <a
+            href="{% url 'pages:home' %}"
+            class="text-[#176b52] no-underline hover:text-[#0e4433] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4"
+            >Home</a
+          >
+          / A space for your next chapter.
+        </div>
+        <h1
+          class="font-bold leading-[1.18] tracking-[-0.035em] text-[clamp(2rem,4vw,3.4rem)]"
+        >
+          A space for your next chapter.
+        </h1>
+        <p class="mt-3 mb-0 text-[#65756d]">
+          Learning should feel approachable, practical, and worth your time.
+        </p>
+      </div>
+      <section class="mx-auto max-w-[1240px] px-5 sm:px-7 pb-5">
+        <div
+          class="grid grid-cols-1 lg:grid-cols-2 gap-8 my-3"
+        >
+          <div>
+            <div
+              class="rounded-2xl border border-solid border-[#dfe7de] p-[22px] sm:p-7 bg-green-50 !bg-green-50"
+            >
+              <div
+                class="text-xs font-bold uppercase tracking-[0.15em] text-[#176b52] mb-3"
+              >
+                Our purpose
+              </div>
+              <h2
+                class="font-bold leading-[1.18] tracking-[-0.035em] text-[clamp(1.6rem,3vw,2.5rem)]"
+              >
+                Confidence comes<br />from doing.
+              </h2>
+              <p class="mt-4 mb-0 text-[#65756d]">
+                LearnSpace brings lessons, exercises, and learning plans into
+                one place. Our aim is simple: help learners turn curiosity into
+                practical skills.
+              </p>
+            </div>
+          </div>
+          <div>
+            <h2
+              class="text-2xl mb-4 font-bold leading-[1.18] tracking-[-0.035em] text-[1.75rem]"
+            >
+              A thoughtful way to learn
+            </h2>
+            <h3
+              class="font-bold leading-[1.18] tracking-[-0.035em] text-[1.15rem]"
+            >
+              Start small
+            </h3>
+            <p class="text-[#65756d] mb-4">
+              Clear modules give you a manageable starting point, even when the
+              subject is new.
+            </p>
+            <h3
+              class="font-bold leading-[1.18] tracking-[-0.035em] text-[1.15rem]"
+            >
+              Practice with purpose
+            </h3>
+            <p class="text-[#65756d] mb-4">
+              Every lesson includes an exercise so you can apply an idea while
+              it is fresh.
+            </p>
+            <h3
+              class="font-bold leading-[1.18] tracking-[-0.035em] text-[1.15rem]"
+            >
+              Keep your direction
+            </h3>
+            <p class="text-[#65756d]">
+              Your workspace helps organize your courses, assignments, and
+              upcoming sessions.
+            </p>
+          </div>
+        </div>
+        <div
+          class="mb-7 flex flex-wrap items-start justify-between gap-6 lg:items-end mt-12"
+        >
+          <h2
+            class="font-bold leading-[1.18] tracking-[-0.035em] text-[clamp(1.6rem,3vw,2.5rem)]"
+          >
+            Meet your instructors
+          </h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div>
+            <div
+              class="rounded-2xl border border-solid border-[#dfe7de] bg-white p-[22px] sm:p-7"
+            >
+              <span
+                class="inline-grid h-[39px] w-[39px] shrink-0 place-items-center rounded-full bg-[#e6efdb] text-sm font-bold text-[#176b52] mb-4 !h-[85px] !w-[85px] !text-[1.6rem]"
+                >SJ</span
+              >
+              <h3
+                class="font-bold leading-[1.18] tracking-[-0.035em] text-[1.15rem]"
+              >
+                Ehtesham Zahid
+              </h3>
+              <span
+                class="text-xs font-bold uppercase tracking-[0.15em] text-[#176b52]"
+                >Development</span
+              >
+              <p class="mt-3 mb-0 text-[#65756d]">
+                Explains the building blocks of the web through hands-on
+                projects.
+              </p>
+            </div>
+          </div>
+          <div>
+            <div
+              class="rounded-2xl border border-solid border-[#dfe7de] bg-white p-[22px] sm:p-7"
+            >
+              <span
+                class="inline-grid h-[39px] w-[39px] shrink-0 place-items-center rounded-full bg-[#e6efdb] text-sm font-bold text-[#176b52] mb-4 !h-[85px] !w-[85px] !text-[1.6rem]"
+                >DL</span
+              >
+              <h3
+                class="font-bold leading-[1.18] tracking-[-0.035em] text-[1.15rem]"
+              >
+                Sumbal Saeed
+              </h3>
+              <span
+                class="text-xs font-bold uppercase tracking-[0.15em] text-[#176b52]"
+                >Design</span
+              >
+              <p class="mt-3 mb-0 text-[#65756d]">
+                Connects user needs with clear, accessible interface design.
+              </p>
+            </div>
+          </div>
+          <div>
+            <div
+              class="rounded-2xl border border-solid border-[#dfe7de] bg-white p-[22px] sm:p-7"
+            >
+              <span
+                class="inline-grid h-[39px] w-[39px] shrink-0 place-items-center rounded-full bg-[#e6efdb] text-sm font-bold text-[#176b52] mb-4 !h-[85px] !w-[85px] !text-[1.6rem]"
+                >EC</span
+              >
+              <h3
+                class="font-bold leading-[1.18] tracking-[-0.035em] text-[1.15rem]"
+              >
+                Hashim Omer Khan
+              </h3>
+              <span
+                class="text-xs font-bold uppercase tracking-[0.15em] text-[#176b52]"
+                >Programming</span
+              >
+              <p class="mt-3 mb-0 text-[#65756d]">
+                Makes programming concepts approachable through practical
+                examples.
+              </p>
+            </div>
+          </div>
+        </div>
+        <p class="text-xs text-[#65756d] mt-3">
+          Instructor profiles are sample content for this frontend.
+        </p>
+      </section>
+{% endblock %}

@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.venv/
+venv/
+db.sqlite3
+staticfiles/
+.env
+# Firebase keys: never commit these
+firebase-service-account.json
+firebase-web-config.json

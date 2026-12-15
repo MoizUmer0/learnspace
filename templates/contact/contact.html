@@ -1,0 +1,174 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Help & contact{% endblock %}
+{% block content %}      <div
+        class="pt-12 pb-7 mx-auto max-w-[1240px] px-5 sm:px-7"
+      >
+        <div class="mb-[22px] text-sm text-[#65756d]">
+          <a
+            href="{% url 'pages:home' %}"
+            class="text-[#176b52] no-underline hover:text-[#0e4433]  focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4"
+            >Home</a
+          >
+          / How can we help?
+        </div>
+        <h1
+          class="font-bold leading-[1.18] tracking-[-0.035em] text-[clamp(2rem,4vw,3.4rem)]"
+        >
+          How can we help?
+        </h1>
+        <p class="mt-3 mb-0 text-[#65756d]">
+          Find answers and explore ways to get support.
+        </p>
+      </div>
+      <section class="mx-auto max-w-[1240px] px-5 sm:px-7 pb-5">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <div class="lg:col-span-5">
+            <div
+              class="rounded-2xl border border-solid border-[#dfe7de] bg-white p-[22px] sm:p-7"
+            >
+              <h2
+                class="font-bold leading-[1.18] tracking-[-0.035em] text-2xl mb-4"
+              >
+                Common questions
+              </h2>
+              <details
+                open
+                class="border-0 border-b border-solid border-[#dfe7de] last:border-b-0"
+              >
+                <summary
+                  class="cursor-pointer py-[18px] text-[0.95rem] font-semibold focus-visible:outline focus-visible:outline-[#a77a25] focus-visible:outline-offset-4"
+                >
+                  Where do I find my courses?
+                </summary>
+                <p class="text-[#65756d] text-[0.95rem] mb-2">
+                  Open your student dashboard and choose My courses.
+                </p>
+                <a
+                  href="{% url 'courses:list' %}"
+                  class="border-0 border-b border-solid border-[#b1c8b9] pb-[3px] text-sm font-bold text-[#176b52] no-underline hover:text-[#0e4433]  focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4 inline-block mb-3"
+                  >Go to my courses</a
+                >
+              </details>
+              <details
+                class="border-0 border-b border-solid border-[#dfe7de] last:border-b-0"
+              >
+                <summary
+                  class="cursor-pointer py-[18px] text-[0.95rem] font-semibold focus-visible:outline focus-visible:outline-[#a77a25] focus-visible:outline-offset-4"
+                >
+                  How do I view my assignments?
+                </summary>
+                <p class="text-[#65756d] text-[0.95rem] mb-2">
+                  Your assignments page lists upcoming tasks and links to their
+                  instructions.
+                </p>
+                <a
+                  href="{% url 'accounts:login' %}"
+                  class="border-0 border-b border-solid border-[#b1c8b9] pb-[3px] text-sm font-bold text-[#176b52] no-underline hover:text-[#0e4433]  focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4 inline-block mb-3"
+                  >View assignments</a
+                >
+              </details>
+              <details
+                class="border-0 border-b border-solid border-[#dfe7de] last:border-b-0"
+              >
+                <summary
+                  class="cursor-pointer py-[18px] text-[0.95rem] font-semibold focus-visible:outline focus-visible:outline-[#a77a25] focus-visible:outline-offset-4"
+                >
+                  Can I update my profile?
+                </summary>
+                <p class="text-[#65756d] text-[0.95rem] pb-4">
+                  The profile page shows the account information layout. Saving
+                  changes requires a backend connection.
+                </p>
+              </details>
+            </div>
+          </div>
+          <div class="lg:col-span-7">
+            <section
+              class="rounded-2xl border border-solid border-[#dfe7de] bg-white mb-5 p-[22px] sm:p-7"
+            >
+              <h2
+                class="mb-4 font-bold leading-[1.18] tracking-[-0.035em] text-[1.15rem]"
+              >
+                Send a message
+              </h2>
+              <form method="post">
+            {% csrf_token %}
+            {% if form.non_field_errors %}<div class="mb-4 rounded-[9px] border border-solid border-[#e7c3bb] bg-[#fbeeea] px-4 py-3 text-sm text-[#8a3b2b]">{{ form.non_field_errors.0 }}</div>{% endif %}
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label
+                      class="block text-sm font-semibold mb-1"
+                      for="contact-name"
+                      >Full name</label
+                    ><input
+                      class="w-full rounded-[9px] border border-solid border-[#d9e2d6] bg-white px-3.5 py-3 text-[0.95rem] focus:border-[#76a58b] focus:shadow-[0_0_0_0.2rem_#176b5215] outline-none"
+                      id="contact-name"
+                      name="name"
+                      value="{{ form.name.value|default_if_none:'' }}"
+                      type="text"
+                      value=""
+                      placeholder="Full name"
+                      autocomplete="off"
+                    />{% if form.name.errors %}<p class="mt-1 mb-0 text-xs text-[#a33a2a]">{{ form.name.errors.0 }}</p>{% endif %}
+                  </div>
+                  <div>
+                    <label
+                      class="block text-sm font-semibold mb-1"
+                      for="contact-email"
+                      >Email address</label
+                    ><input
+                      class="w-full rounded-[9px] border border-solid border-[#d9e2d6] bg-white px-3.5 py-3 text-[0.95rem] focus:border-[#76a58b] focus:shadow-[0_0_0_0.2rem_#176b5215] outline-none"
+                      id="contact-email"
+                      name="email"
+                      value="{{ form.email.value|default_if_none:'' }}"
+                      type="email"
+                      value=""
+                      placeholder="Email address"
+                      autocomplete="off"
+                    />{% if form.email.errors %}<p class="mt-1 mb-0 text-xs text-[#a33a2a]">{{ form.email.errors.0 }}</p>{% endif %}
+                  </div>
+                  <div class="md:col-span-2">
+                    <label
+                      class="block text-sm font-semibold mb-1"
+                      for="subject"
+                      >Subject</label
+                    ><input
+                      class="w-full rounded-[9px] border border-solid border-[#d9e2d6] bg-white px-3.5 py-3 text-[0.95rem] focus:border-[#76a58b] focus:shadow-[0_0_0_0.2rem_#176b5215] outline-none"
+                      id="subject"
+                      name="subject"
+                      value="{{ form.subject.value|default_if_none:'' }}"
+                      type="text"
+                      value=""
+                      placeholder="Subject"
+                      autocomplete="off"
+                    />{% if form.subject.errors %}<p class="mt-1 mb-0 text-xs text-[#a33a2a]">{{ form.subject.errors.0 }}</p>{% endif %}
+                  </div>
+                  <div class="md:col-span-2">
+                    <label
+                      class="block text-sm font-semibold mb-1"
+                      for="message"
+                      >Your message</label
+                    ><textarea
+                      class="w-full rounded-[9px] border border-solid border-[#d9e2d6] bg-white px-3.5 py-3 text-[0.95rem] focus:border-[#76a58b] focus:shadow-[0_0_0_0.2rem_#176b5215] outline-none"
+                      id="message"
+                      name="message"
+                      rows="4"
+                    >{{ form.message.value|default_if_none:'' }}</textarea>{% if form.message.errors %}<p class="mt-1 mb-0 text-xs text-[#a33a2a]">{{ form.message.errors.0 }}</p>{% endif %}
+                  </div>
+                </div>
+                <div class="mt-4">
+                  <button
+                    type="submit"
+                    class="inline-block rounded-[9px] border border-solid px-[1.15rem] py-[0.7rem] text-center text-sm font-semibold leading-normal transition-colors motion-reduce:transition-none border-[#176b52] bg-[#176b52] !text-white hover:border-[#10513f] hover:bg-[#10513f] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4"
+                  >
+                    Send message
+                  </button>
+                </div>
+              </form>
+            </section>
+          </div>
+        </div>
+      </section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/contact.js' %}" defer></script>{% endblock %}

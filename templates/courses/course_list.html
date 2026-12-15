@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Explore courses{% endblock %}
+{% block content %}      <div
+        class="pt-12 pb-7 mx-auto max-w-[1240px] px-5 sm:px-7"
+      >
+        <div class="mb-[22px] text-sm text-[#65756d]">
+          <a
+            href="{% url 'pages:home' %}"
+            class="text-[#176b52] no-underline hover:text-[#0e4433] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4"
+            >Home</a
+          >
+          / Explore courses
+        </div>
+        <h1
+          class="font-bold leading-[1.18] tracking-[-0.035em] text-[clamp(2rem,4vw,3.4rem)]"
+        >
+          Explore courses
+        </h1>
+        <p class="mt-3 mb-0 text-[#65756d]">
+          Choose a direction. Build something you are proud of.
+        </p>
+      </div>
+      <section class="mx-auto max-w-[1240px] px-5 sm:px-7 pb-5">
+        <div
+          class="flex flex-wrap justify-between gap-3 items-center my-4"
+        >
+          <nav
+            class="flex flex-wrap gap-[9px]"
+            aria-label="Course categories"
+          >
+            <a
+              href="{% url 'courses:list' %}"
+              data-category="all"
+              class="rounded-full border border-solid border-[#dfe7de] bg-white px-[17px] py-2 text-sm text-[#65756d] hover:bg-[#edf4e9] text-[#176b52] no-underline hover:text-[#0e4433] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4{% if active_category == 'all' %} !border-[#176b52] !bg-[#176b52] !text-white{% endif %}"{% if active_category == 'all' %} aria-current="true"{% endif %}
+              >All</a
+            ><a
+              href="{% url 'courses:list' %}?category=development"
+              data-category="development"
+              class="rounded-full border border-solid border-[#dfe7de] bg-white px-[17px] py-2 text-sm text-[#65756d] hover:bg-[#edf4e9] text-[#176b52] no-underline hover:text-[#0e4433] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4{% if active_category == 'development' %} !border-[#176b52] !bg-[#176b52] !text-white{% endif %}"{% if active_category == 'development' %} aria-current="true"{% endif %}
+              >Development</a
+            ><a
+              href="{% url 'courses:list' %}?category=design"
+              data-category="design"
+              class="rounded-full border border-solid border-[#dfe7de] bg-white px-[17px] py-2 text-sm text-[#65756d] hover:bg-[#edf4e9] text-[#176b52] no-underline hover:text-[#0e4433] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4{% if active_category == 'design' %} !border-[#176b52] !bg-[#176b52] !text-white{% endif %}"{% if active_category == 'design' %} aria-current="true"{% endif %}
+              >Design</a
+            ><a
+              href="{% url 'courses:list' %}?category=data"
+              data-category="data"
+              class="rounded-full border border-solid border-[#dfe7de] bg-white px-[17px] py-2 text-sm text-[#65756d] hover:bg-[#edf4e9] text-[#176b52] no-underline hover:text-[#0e4433] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4{% if active_category == 'data' %} !border-[#176b52] !bg-[#176b52] !text-white{% endif %}"{% if active_category == 'data' %} aria-current="true"{% endif %}
+              >Data</a
+            >
+          </nav>
+          <span id="course-count" class="text-sm text-[#65756d]">{{ visible_count }} course{{ visible_count|pluralize }} available</span>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          {% for course in courses %}
+          {% include "courses/_course_card.html" %}
+          {% empty %}
+          <p class="text-[#65756d]">No courses in this category yet.</p>
+          {% endfor %}
+        </div>
+      </section>
+{% endblock %}
+{% block scripts %}<script src="{% static 'js/courses.js' %}" defer></script>{% endblock %}

@@ -1,0 +1,332 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Learn something that moves you forward{% endblock %}
+{% block content %}      <section
+        class="bg-linear-to-br from-[#f0f4e9] to-[#e4edd9] py-[45px] lg:pt-[75px] lg:pb-[65px]"
+      >
+        <div class="mx-auto max-w-[1240px] px-5 sm:px-7">
+          <div
+            class="grid grid-cols-1 lg:grid-cols-12 items-center gap-8 lg:gap-12"
+          >
+            <div class="lg:col-span-7">
+              <div
+                class="text-xs font-bold uppercase tracking-[0.15em] text-[#176b52] mb-4"
+              >
+                A little better, every day
+              </div>
+              <h1
+                class="font-bold max-w-[730px] text-[2.8rem] sm:text-[clamp(2.7rem,5.3vw,4.9rem)] leading-[1.05] tracking-[-0.06em]"
+              >
+                Build skills.<br />Open new<br /><span class="text-green-800"
+                  >possibilities.</span
+                >
+              </h1>
+              <p
+                class="mt-4 text-[#65756d] max-w-[510px] text-[1.1rem] leading-[1.8]"
+              >
+                Practical courses, clear learning paths, and a space to keep
+                growing. Start with curiosity. Leave with something you can do.
+              </p>
+              <div class="flex gap-3 flex-wrap mt-4">
+                <a
+                  href="{% url 'courses:list' %}"
+                  class="inline-block rounded-[9px] border border-solid px-[1.15rem] py-[0.7rem] text-center text-sm font-semibold leading-normal transition-colors motion-reduce:transition-none border-[#176b52] bg-[#176b52]  hover:border-[#10513f] hover:bg-[#10513f] text-white no-underline  focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4"
+                  >Find your next course</a
+                ><a
+                  href="{% url 'accounts:register' %}"
+                  class="inline-block rounded-[9px] border border-solid px-[1.15rem] py-[0.7rem] text-center text-sm font-semibold leading-normal transition-colors motion-reduce:transition-none border-[#bccfc0] bg-[#176b52] text-white hover:border-[#176b52] hover:bg-[#176b52] no-underline  focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4"
+                  >Explore student workspace</a
+                >
+              </div>
+              <div
+                class="mt-[34px] flex flex-wrap gap-[22px] text-sm text-[#65756d]"
+              >
+                <span>✓ Learn at your pace</span
+                ><span>✓ Practice as you go</span
+                ><span>✓ Track your progress</span>
+              </div>
+            </div>
+            <div class="lg:col-span-5">
+              <div
+                class="rounded-[21px] border border-solid border-[#cbdac4] bg-white p-[26px] shadow-[0_22px_60px_#18352d12] lg:rotate-2"
+              >
+                <div class="flex justify-between mb-4">
+                  <span
+                    class="text-xs font-bold uppercase tracking-[0.15em] text-[#176b52]"
+                    >Your next chapter</span
+                  ><span
+                    class="inline-flex whitespace-nowrap rounded-md bg-[#edf4e9] px-2.5 py-[3px] text-xs font-semibold text-[#176b52]"
+                    >Web development</span
+                  >
+                </div>
+                <div
+                  class="rounded-xl bg-[#18352d] px-6 py-[30px] font-mono text-sm sm:text-base leading-[1.8] text-[#d8ebca] wrap-break-words"
+                >
+                  &lt;main&gt;<br />
+                  &lt;h1&gt;Hello, possibilities.&lt;/h1&gt;<br />
+                  &lt;p&gt;Keep building.&lt;/p&gt;<br />&lt;/main&gt;
+                </div>
+                <h3
+                  class="mt-4 mb-2 font-bold leading-[1.18] tracking-[-0.035em] text-[1.15rem]"
+                >
+                  Turn a blank page into a website.
+                </h3>
+                <p class="text-xs text-[#65756d]">
+                  HTML foundations · Lesson 01
+                </p>
+                <div class="flex gap-2 items-center mb-4 mt-2">
+                  <span
+                    class="inline-grid h-[39px] w-[39px] shrink-0 place-items-center rounded-full bg-[#e6efdb] text-sm font-bold text-[#176b52]"
+                    >KH</span
+                  ><span class="text-xs">Learn with Kinza Haroon</span>
+                </div>
+                <a
+                  href="{% url 'courses:list' %}"
+                  class="inline-block rounded-[9px] border border-solid px-[1.15rem] py-[0.7rem] text-center text-sm font-semibold leading-normal transition-colors motion-reduce:transition-none border-[#176b52] bg-[#176b52]  hover:border-[#10513f] hover:bg-[#10513f] text-white no-underline  focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4 w-full"
+                  >Explore the learning path</a
+                >
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+      <div
+        class="border-0 border-b border-solid border-[#dfe7de] bg-white py-6"
+      >
+        <div class="mx-auto max-w-[1240px] px-5 sm:px-7">
+          <div class="grid grid-cols-2 md:grid-cols-4 text-center gap-4">
+            <div
+              class="border-0 border-r border-solid border-[#dfe7de] last:border-r-0 pr-2"
+            >
+              <div
+                class="text-[1.6rem] sm:text-[2rem] font-bold leading-[1.3] tracking-[-0.05em]"
+              >
+                6
+              </div>
+              <div class="text-xs text-[#65756d]">Focused courses</div>
+            </div>
+            <div
+              class="border-0 border-r border-solid border-[#dfe7de] last:border-r-0 pr-2"
+            >
+              <div
+                class="text-[1.6rem] sm:text-[2rem] font-bold leading-[1.3] tracking-[-0.05em]"
+              >
+                3
+              </div>
+              <div class="text-xs text-[#65756d]">Skill categories</div>
+            </div>
+            <div
+              class="border-0 border-r border-solid border-[#dfe7de] last:border-r-0 pr-2"
+            >
+              <div
+                class="text-[1.6rem] sm:text-[2rem] font-bold leading-[1.3] tracking-[-0.05em]"
+              >
+                18
+              </div>
+              <div class="text-xs text-[#65756d]">Practical lessons</div>
+            </div>
+            <div
+              class="border-0 border-r border-solid border-[#dfe7de] last:border-r-0"
+            >
+              <div
+                class="text-[1.6rem] sm:text-[2rem] font-bold leading-[1.3] tracking-[-0.05em]"
+              >
+                Your pace
+              </div>
+              <div class="text-xs text-[#65756d]">Your learning journey</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <section
+        class="py-12 lg:py-[72px] mx-auto max-w-[1240px] px-5 sm:px-7"
+      >
+        <div
+          class="mb-7 flex flex-wrap items-start justify-between gap-6 lg:items-end"
+        >
+          <div>
+            <div
+              class="text-xs font-bold uppercase tracking-[0.15em] text-[#176b52] mb-2"
+            >
+              Make room for something new
+            </div>
+            <h2
+              class="mb-2 font-bold leading-[1.18] tracking-[-0.035em] text-[clamp(1.6rem,3vw,2.5rem)]"
+            >
+              Find your starting point.
+            </h2>
+            <p class="text-[#65756d] mb-0">
+              Discover practical skills for the things you want to build.
+            </p>
+          </div>
+          <a
+            href="{% url 'courses:list' %}"
+            class="border-0 border-b border-solid border-[#b1c8b9] pb-[3px] text-sm font-bold text-[#176b52] no-underline hover:text-[#0e4433] focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4"
+            >Explore all courses</a
+          >
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+          {% for course in featured_courses %}
+          {% include "courses/_course_card.html" %}
+          {% empty %}
+          <p class="text-[#65756d]">New courses are coming soon.</p>
+          {% endfor %}
+        </div>
+      </section>
+      <section class="py-12 lg:py-[72px] bg-[#eaf0e4]">
+        <div class="mx-auto max-w-[1240px] px-5 sm:px-7">
+          <div
+            class="mb-7 flex flex-wrap items-start justify-between gap-6 lg:items-end"
+          >
+            <div>
+              <div
+                class="text-xs font-bold uppercase tracking-[0.15em] text-[#176b52] mb-2"
+              >
+                A clear path forward
+              </div>
+              <h2
+                class="font-bold leading-[1.18] tracking-[-0.035em] text-[clamp(1.6rem,3vw,2.5rem)]"
+              >
+                Less overwhelm. More progress.
+              </h2>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+              <div
+                class="mb-[22px] grid h-[42px] w-[42px] place-items-center rounded-xl bg-[#e6efdb] font-bold text-[#176b52]"
+              >
+                01
+              </div>
+              <h3
+                class="font-bold leading-[1.18] tracking-[-0.035em] text-[1.15rem]"
+              >
+                Choose your direction
+              </h3>
+              <p class="text-[#65756d] mt-2">
+                Explore development, design, and data. Find a course that
+                matches your next goal.
+              </p>
+            </div>
+            <div>
+              <div
+                class="mb-[22px] grid h-[42px] w-[42px] place-items-center rounded-xl bg-[#e6efdb] font-bold text-[#176b52]"
+              >
+                02
+              </div>
+              <h3
+                class="font-bold leading-[1.18] tracking-[-0.035em] text-[1.15rem]"
+              >
+                Learn by doing
+              </h3>
+              <p class="text-[#65756d] mt-2">
+                Work through bite-sized explanations and put each new idea into
+                practice.
+              </p>
+            </div>
+            <div>
+              <div
+                class="mb-[22px] grid h-[42px] w-[42px] place-items-center rounded-xl bg-[#e6efdb] font-bold text-[#176b52]"
+              >
+                03
+              </div>
+              <h3
+                class="font-bold leading-[1.18] tracking-[-0.035em] text-[1.15rem]"
+              >
+                Make progress visible
+              </h3>
+              <p class="text-[#65756d] mt-2">
+                Keep your lessons, assignments, and learning schedule together
+                in one workspace.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section
+        class="py-12 lg:py-[72px] mx-auto max-w-[1240px] px-5 sm:px-7"
+      >
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8">
+          <div class="md:col-span-5">
+            <div
+              class="text-xs font-bold uppercase tracking-[0.15em] text-[#176b52] mb-3"
+            >
+              Good questions
+            </div>
+            <h2
+              class="font-bold leading-[1.18] tracking-[-0.035em] text-[clamp(1.6rem,3vw,2.5rem)]"
+            >
+              A few things<br />you might be wondering.
+            </h2>
+          </div>
+          <div class="md:col-span-7">
+            <details
+              open
+              class="border-0 border-b border-solid border-[#dfe7de] last:border-b-0"
+            >
+              <summary
+                class="cursor-pointer py-[18px] text-[0.95rem] font-semibold focus-visible:outline focus-visible:outline-[#a77a25] focus-visible:outline-offset-4"
+              >
+                Do I need experience to get started?
+              </summary>
+              <p class="text-[#65756d] text-[0.95rem] pb-4">
+                Most courses start with the basics. Each course page includes
+                its level and the topics you will cover.
+              </p>
+            </details>
+            <details
+              class="border-0 border-b border-solid border-[#dfe7de] last:border-b-0"
+            >
+              <summary
+                class="cursor-pointer py-[18px] text-[0.95rem] font-semibold focus-visible:outline focus-visible:outline-[#a77a25] focus-visible:outline-offset-4"
+              >
+                Can I explore before creating an account?
+              </summary>
+              <p class="text-[#65756d] text-[0.95rem] pb-4">
+                Yes. Browse every course and open the student demo to explore
+                the learning experience.
+              </p>
+            </details>
+            <details
+              class="border-0 border-b border-solid border-[#dfe7de] last:border-b-0"
+            >
+              <summary
+                class="cursor-pointer py-[18px] text-[0.95rem] font-semibold focus-visible:outline focus-visible:outline-[#a77a25] focus-visible:outline-offset-4"
+              >
+                How are the lessons organized?
+              </summary>
+              <p class="text-[#65756d] text-[0.95rem] pb-4">
+                Every course has three modules with explanations and practical
+                exercises. Your workspace brings your learning together.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section class="py-12 lg:py-[72px] bg-[#18352d] text-white">
+        <div
+          class="mx-auto max-w-[1240px] px-5 sm:px-7 flex flex-wrap justify-between items-center gap-4"
+        >
+          <div>
+            <div
+              class="text-xs font-bold uppercase tracking-[0.15em] mb-3 text-[#c7e2b7]"
+            >
+              Begin with one small step
+            </div>
+            <h2
+              class="mb-2 font-bold leading-[1.18] tracking-[-0.035em] text-[clamp(1.6rem,3vw,2.5rem)]"
+            >
+              What will you learn next?
+            </h2>
+            <p class="mb-0 text-[#c5d6ca]">
+              Make today the start of something useful.
+            </p>
+          </div>
+          <a
+            href="{% url 'courses:list' %}"
+            class="inline-block rounded-[9px] border border-solid px-[1.15rem] py-[0.7rem] text-center text-sm font-semibold leading-normal transition-colors motion-reduce:transition-none border-[#edf3e9] bg-[#edf3e9] !text-[#18352d] hover:bg-[#dce8d5] text-[#176b52] no-underline hover:text-[#0e4433]  focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4"
+            >Explore courses</a
+          >
+        </div>
+      </section>
+{% endblock %}

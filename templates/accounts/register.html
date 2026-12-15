@@ -1,0 +1,167 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Create your account{% endblock %}
+{% block content %}      <section class="mx-auto max-w-[620px] px-5 sm:px-7 py-12 sm:py-16">
+        <div
+          class="rounded-2xl border border-solid border-[#dfe7de] bg-white p-[22px] sm:p-9 shadow-sm"
+          data-firebase-card
+        >
+          <h2
+            class="font-bold leading-[1.18] tracking-[-0.035em] text-xl text-[#18352d] mb-6"
+          >
+            Sign up for free
+          </h2>
+
+          <form method="post"{% if firebase_enabled %} data-firebase-form="register"{% endif %}>
+            {% csrf_token %}
+            {% if firebase_enabled %}<div data-firebase-error hidden tabindex="-1" role="alert" class="mb-4 rounded-[9px] border border-solid border-[#e7c3bb] bg-[#fbeeea] px-4 py-3 text-sm text-[#8a3b2b]"></div>{% endif %}
+            <input type="hidden" name="next" value="{{ next }}" />
+            {% if form.non_field_errors %}<div class="mb-4 rounded-[9px] border border-solid border-[#e7c3bb] bg-[#fbeeea] px-4 py-3 text-sm text-[#8a3b2b]">{{ form.non_field_errors.0 }}</div>{% endif %}
+            <div class="space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    class="block text-sm font-semibold mb-1"
+                    for="signup-firstname"
+                    >First name</label
+                  >
+                  <input
+                    class="w-full rounded-[9px] border border-solid border-[#d9e2d6] bg-white px-3.5 py-3 text-[0.95rem] focus:border-[#76a58b] focus:shadow-[0_0_0_0.2rem_#176b5215] outline-none"
+                    id="signup-firstname"
+                    name="first_name"
+                    value="{{ form.first_name.value|default_if_none:'' }}"
+                    type="text"
+                    placeholder="First name"
+                    autocomplete="given-name"
+                    required
+                  />{% if form.first_name.errors %}<p class="mt-1 mb-0 text-xs text-[#a33a2a]">{{ form.first_name.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                  <label
+                    class="block text-sm font-semibold mb-1"
+                    for="signup-lastname"
+                    >Last name</label
+                  >
+                  <input
+                    class="w-full rounded-[9px] border border-solid border-[#d9e2d6] bg-white px-3.5 py-3 text-[0.95rem] focus:border-[#76a58b] focus:shadow-[0_0_0_0.2rem_#176b5215] outline-none"
+                    id="signup-lastname"
+                    name="last_name"
+                    value="{{ form.last_name.value|default_if_none:'' }}"
+                    type="text"
+                    placeholder="Last name"
+                    autocomplete="family-name"
+                    required
+                  />{% if form.last_name.errors %}<p class="mt-1 mb-0 text-xs text-[#a33a2a]">{{ form.last_name.errors.0 }}</p>{% endif %}
+                </div>
+              </div>
+
+              <div>
+                <label
+                  class="block text-sm font-semibold mb-1"
+                  for="signup-email"
+                  >Email address</label
+                >
+                <input
+                  class="w-full rounded-[9px] border border-solid border-[#d9e2d6] bg-white px-3.5 py-3 text-[0.95rem] focus:border-[#76a58b] focus:shadow-[0_0_0_0.2rem_#176b5215] outline-none"
+                  id="signup-email"
+                  name="email"
+                  value="{{ form.email.value|default_if_none:'' }}"
+                  type="email"
+                  placeholder="name@example.com"
+                  autocomplete="email"
+                  required
+                />{% if form.email.errors %}<p class="mt-1 mb-0 text-xs text-[#a33a2a]">{{ form.email.errors.0 }}</p>{% endif %}
+              </div>
+
+              <div>
+                <label
+                  class="block text-sm font-semibold mb-1"
+                  for="signup-interest"
+                  >What would you like to learn first?</label
+                >
+                <select
+                  id="signup-interest"
+                  name="interest"
+                  class="w-full rounded-[9px] border border-solid border-[#d9e2d6] bg-white px-3.5 py-3 text-[0.95rem] focus:border-[#76a58b] focus:shadow-[0_0_0_0.2rem_#176b5215] outline-none text-[#18352d]"
+                >
+                  <option value="web-dev"{% if form.interest.value == 'web-dev' %} selected{% endif %}>Web Development (HTML, CSS, JS)</option>
+                  <option value="ui-ux"{% if form.interest.value == 'ui-ux' %} selected{% endif %}>UI/UX Interface Design</option>
+                  <option value="python"{% if form.interest.value == 'python' %} selected{% endif %}>Python Programming</option>
+                  <option value="data"{% if form.interest.value == 'data' %} selected{% endif %}>Data Analytics</option>
+                  <option value="other"{% if form.interest.value == 'other' %} selected{% endif %}>General / Exploring</option>
+                </select>{% if form.interest.errors %}<p class="mt-1 mb-0 text-xs text-[#a33a2a]">{{ form.interest.errors.0 }}</p>{% endif %}
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label
+                    class="block text-sm font-semibold mb-1"
+                    for="signup-password"
+                    >Password</label
+                  >
+                  <input
+                    class="w-full rounded-[9px] border border-solid border-[#d9e2d6] bg-white px-3.5 py-3 text-[0.95rem] focus:border-[#76a58b] focus:shadow-[0_0_0_0.2rem_#176b5215] outline-none"
+                    id="signup-password"
+                    name="password"
+                    type="password"
+                    placeholder="At least 8 characters"
+                    autocomplete="new-password"
+                    required
+                  />{% if form.password.errors %}<p class="mt-1 mb-0 text-xs text-[#a33a2a]">{{ form.password.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                  <label
+                    class="block text-sm font-semibold mb-1"
+                    for="signup-confirm-password"
+                    >Confirm password</label
+                  >
+                  <input
+                    class="w-full rounded-[9px] border border-solid border-[#d9e2d6] bg-white px-3.5 py-3 text-[0.95rem] focus:border-[#76a58b] focus:shadow-[0_0_0_0.2rem_#176b5215] outline-none"
+                    id="signup-confirm-password"
+                    name="confirm_password"
+                    type="password"
+                    placeholder="Repeat password"
+                    autocomplete="new-password"
+                    required
+                  />{% if form.confirm_password.errors %}<p class="mt-1 mb-0 text-xs text-[#a33a2a]">{{ form.confirm_password.errors.0 }}</p>{% endif %}
+                </div>
+              </div>
+
+              <div class="pt-2">
+                <label class="flex items-start gap-2.5 cursor-pointer text-sm text-[#65756d]">
+                  <input
+                    type="checkbox"
+                    class="mt-1 h-4 w-4 rounded border-[#d9e2d6] text-[#176b52] focus:ring-[#176b52]"
+                    required
+                  name="accept_terms"{% if form.accept_terms.value %} checked{% endif %} />
+                  <span class="text-xs leading-relaxed">
+                    I agree to the LearnSpace terms of service and acknowledge the privacy guidelines for students.
+                  </span>
+                </label>
+              {% if form.accept_terms.errors %}<p class="mt-1 mb-0 text-xs text-[#a33a2a]">{{ form.accept_terms.errors.0 }}</p>{% endif %}
+              </div>
+            </div>
+
+            <div class="mt-6">
+              <button
+                type="submit"
+                class="w-full rounded-[9px] border border-solid px-[1.15rem] py-[0.75rem] text-center text-sm font-semibold leading-normal transition-colors motion-reduce:transition-none border-[#176b52] bg-[#176b52] !text-white hover:border-[#10513f] hover:bg-[#10513f] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4"
+              >
+                Create student account
+              </button>
+            </div>
+          </form>
+          {% include "accounts/_firebase_google.html" %}
+
+          <div class="mt-6 pt-6 border-0 border-t border-solid border-[#dfe7de] text-center text-sm text-[#65756d]">
+            Already have an account?
+            <a
+              href="{% url 'accounts:login' %}"
+              class="font-bold text-[#176b52] hover:text-[#0e4433] no-underline focus-visible:outline focus-visible:outline-[2px] focus-visible:outline-[#a77a25]"
+              >Sign in</a
+            >
+          </div>
+        </div>
+      </section>
+{% endblock %}
+{% block scripts %}{% include 'accounts/_firebase_scripts.html' %}{% endblock %}
