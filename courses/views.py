@@ -1,18 +1,21 @@
 from django.contrib import messages
-from django.contrib.auth.decorators import login_required
-from django.db.models import Count, Prefetch
-from django.shortcuts import get_object_or_404, redirect, render
+from django.http import Http404
+from django.shortcuts import redirect, render
 from django.views.decorators.http import require_POST
 
-from .models import Course, Enrollment, Module
+from accounts.auth import login_required
+from learnspace.store import CATEGORIES, get_store, user_key
 
 
-def _published():
-    return Course.objects.filter(is_published=True).annotate(num_modules=Count("modules"))
+def _course_or_404(slug):
+    course = get_store().get_course(slug)
+    if course is None:
+        raise Http404("No such course.")
+    return course
 
 
 def home(request):
-    featured = _published().filter(is_featured=True)[:3]
+    featured = [c for c in get_store().list_courses() if c.is_featured][:3]
     return render(request, "pages/home.html", {"featured_courses": featured})
 
 
@@ -24,9 +27,9 @@ def course_list(request):
     # Every course is sent to the page so the instant JavaScript filter can show
     # any category. The ?category= value decides which ones start out visible,
     # so the links also work with JavaScript turned off.
-    courses = list(_published())
+    courses = get_store().list_courses()
     category = request.GET.get("category", "").lower()
-    if category not in Course.Category.values:
+    if category not in CATEGORIES:
         category = "all"
     visible_count = sum(1 for c in courses if category == "all" or c.category == category)
     return render(
@@ -37,21 +40,18 @@ def course_list(request):
 
 
 def course_detail(request, slug):
-    course = get_object_or_404(_published(), slug=slug)
+    course = _course_or_404(slug)
     enrollment = None
-    completed_ids = set()
     if request.user.is_authenticated:
-        enrollment = Enrollment.objects.filter(user=request.user, course=course).first()
-        if enrollment:
-            completed_ids = set(enrollment.completed_modules.values_list("id", flat=True))
+        enrollment = get_store().get_enrollment(user_key(request.user), course)
     return render(
         request,
         "courses/course_detail.html",
         {
             "course": course,
-            "modules": course.modules.all(),
+            "modules": course.modules,
             "enrollment": enrollment,
-            "completed_ids": completed_ids,
+            "completed_ids": enrollment.completed_modules if enrollment else set(),
         },
     )
 
@@ -59,32 +59,28 @@ def course_detail(request, slug):
 @login_required
 @require_POST
 def enroll(request, slug):
-    course = get_object_or_404(Course, slug=slug, is_published=True)
-    _, created = Enrollment.objects.get_or_create(user=request.user, course=course)
-    if created:
+    course = _course_or_404(slug)
+    if get_store().enroll(user_key(request.user), request.user.email, course):
         messages.success(request, f"You're enrolled in {course.title}.")
     else:
         messages.info(request, f"You're already enrolled in {course.title}.")
-    return redirect(course)
+    return redirect(course.get_absolute_url())
 
 
 @login_required
 @require_POST
 def toggle_module(request, slug, module_id):
-    enrollment = get_object_or_404(Enrollment, user=request.user, course__slug=slug)
-    module = get_object_or_404(Module, pk=module_id, course=enrollment.course)
-    if enrollment.completed_modules.filter(pk=module.pk).exists():
-        enrollment.completed_modules.remove(module)
-    else:
-        enrollment.completed_modules.add(module)
-    return redirect(enrollment.course)
+    course = _course_or_404(slug)
+    if not course.has_module(module_id):
+        raise Http404("No such module in this course.")
+    try:
+        get_store().toggle_module(user_key(request.user), course, module_id)
+    except LookupError:
+        raise Http404("You're not enrolled in this course.")
+    return redirect(course.get_absolute_url())
 
 
 @login_required
 def dashboard(request):
-    enrollments = (
-        Enrollment.objects.filter(user=request.user)
-        .select_related("course")
-        .prefetch_related("completed_modules", Prefetch("course__modules"))
-    )
+    enrollments = get_store().list_enrollments(user_key(request.user))
     return render(request, "courses/dashboard.html", {"enrollments": enrollments})

@@ -1,6 +1,11 @@
-"""Adds the six courses that were on the original static site."""
+"""The six starter courses from the original LearnSpace site.
 
-from django.db import migrations
+`python manage.py seed_firestore` adds them to Firestore. Courses that are
+already there are left as they are, so edits made in the Firebase console
+are kept.
+"""
+
+from .store import Course, Module
 
 COURSES = [
     {
@@ -48,23 +53,17 @@ COURSES = [
 ]
 
 
-def seed(apps, schema_editor):
-    Course = apps.get_model("courses", "Course")
-    Module = apps.get_model("courses", "Module")
+def seed_courses(store, overwrite=False):
+    """Adds the starter courses. Returns the slugs that were written."""
+    written = []
     for index, data in enumerate(COURSES):
         data = dict(data)
-        module_titles = data.pop("modules")
-        course, created = Course.objects.get_or_create(slug=data["slug"], defaults={**data, "sort_order": index})
-        if created:
-            for order, title in enumerate(module_titles, start=1):
-                Module.objects.create(course=course, title=title, order=order)
-
-
-def unseed(apps, schema_editor):
-    Course = apps.get_model("courses", "Course")
-    Course.objects.filter(slug__in=[c["slug"] for c in COURSES]).delete()
-
-
-class Migration(migrations.Migration):
-    dependencies = [("courses", "0001_initial")]
-    operations = [migrations.RunPython(seed, unseed)]
+        titles = data.pop("modules")
+        course = Course(
+            **data,
+            sort_order=index,
+            modules=[Module(id=str(n), title=t) for n, t in enumerate(titles, start=1)],
+        )
+        if store.save_course(course, overwrite=overwrite):
+            written.append(course.slug)
+    return written

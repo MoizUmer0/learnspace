@@ -37,10 +37,6 @@ CSRF_TRUSTED_ORIGINS = [
 ]
 
 INSTALLED_APPS = [
-    "django.contrib.admin",
-    "django.contrib.auth",
-    "django.contrib.contenttypes",
-    "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
     "accounts",
@@ -53,7 +49,7 @@ MIDDLEWARE = [
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
-    "django.contrib.auth.middleware.AuthenticationMiddleware",
+    "accounts.auth.AuthMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
 ]
@@ -68,7 +64,7 @@ TEMPLATES = [
         "OPTIONS": {
             "context_processors": [
                 "django.template.context_processors.request",
-                "django.contrib.auth.context_processors.auth",
+                "accounts.auth.user_context",
                 "django.contrib.messages.context_processors.messages",
                 "accounts.context_processors.firebase",
             ],
@@ -78,25 +74,16 @@ TEMPLATES = [
 
 WSGI_APPLICATION = "learnspace.wsgi.application"
 
-DATABASES = {
-    "default": {
-        "ENGINE": "django.db.backends.sqlite3",
-        "NAME": BASE_DIR / "db.sqlite3",
-    }
-}
+# No local database. Everything is stored in Cloud Firestore (see
+# learnspace/store.py), and sign-in sessions live in a signed cookie that only
+# holds the person's Firebase user ID (see accounts/auth.py). The cookie is
+# signed with SECRET_KEY, so set DJANGO_SECRET_KEY on any real server.
+DATABASES = {}
 
-AUTH_USER_MODEL = "accounts.User"
-
-AUTH_PASSWORD_VALIDATORS = [
-    {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
-    {"NAME": "django.contrib.auth.password_validation.MinimumLengthValidator", "OPTIONS": {"min_length": 8}},
-    {"NAME": "django.contrib.auth.password_validation.CommonPasswordValidator"},
-    {"NAME": "django.contrib.auth.password_validation.NumericPasswordValidator"},
-]
-
-LOGIN_URL = "accounts:login"
-LOGIN_REDIRECT_URL = "courses:dashboard"
-LOGOUT_REDIRECT_URL = "pages:home"
+SESSION_ENGINE = "django.contrib.sessions.backends.signed_cookies"
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_AGE = 60 * 60 * 24 * 14  # "Keep me signed in" lasts two weeks.
+MESSAGE_STORAGE = "django.contrib.messages.storage.cookie.CookieStorage"
 
 LANGUAGE_CODE = "en-us"
 TIME_ZONE = "UTC"
@@ -131,13 +118,13 @@ if not DEBUG:
 # ---------------------------------------------------------------------------
 # Firebase Authentication
 #
-# Sign-in and sign-up go through Firebase when both of these are available:
+# Sign-in and sign-up go through Firebase, which needs both of these:
 #   1. The web app config from the Firebase console, either in the
 #      FIREBASE_WEB_CONFIG variable (as JSON) or in firebase-web-config.json
 #      next to manage.py.
 #   2. A service account key, either at the path in FIREBASE_CREDENTIALS or in
 #      firebase-service-account.json next to manage.py. Keep this file secret.
-# Without them the site falls back to Django's own email and password sign-in.
+# Without them nobody can sign in, and data is only kept in memory.
 # ---------------------------------------------------------------------------
 
 
@@ -157,6 +144,16 @@ _default_key = BASE_DIR / "firebase-service-account.json"
 FIREBASE_CREDENTIALS = os.environ.get("FIREBASE_CREDENTIALS") or (str(_default_key) if _default_key.exists() else "")
 
 FIREBASE_ENABLED = bool(FIREBASE_WEB_CONFIG and FIREBASE_CREDENTIALS)
+
+# Where courses, enrolments and contact messages are kept: "firestore" when a
+# service account key is set up, otherwise "memory" (lost on restart; for
+# trying the site out only). DATA_BACKEND overrides the choice.
+DATA_BACKEND = os.environ.get("DATA_BACKEND") or ("firestore" if FIREBASE_CREDENTIALS else "memory")
+
+# Where the "Admin" links on the site point: the Firebase console.
+FIREBASE_CONSOLE_URL = "https://console.firebase.google.com/project/{}/firestore".format(
+    (FIREBASE_WEB_CONFIG or {}).get("projectId", "_")
+)
 
 # The version of the Firebase JavaScript SDK the sign-in pages load.
 FIREBASE_JS_SDK_VERSION = "13.5.0"

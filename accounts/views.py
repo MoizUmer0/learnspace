@@ -1,15 +1,26 @@
+import json
+import logging
+
 from django.conf import settings
 from django.contrib import messages
-from django.contrib.auth import login, logout
+from django.http import JsonResponse
 from django.shortcuts import redirect, render
+from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
-from .forms import LoginForm, RegisterForm
+from learnspace.store import get_store, now
+
+from . import firebase as fb
+from .auth import login, logout
+
+logger = logging.getLogger(__name__)
+
+INTERESTS = {"web-dev", "ui-ux", "python", "data", "other"}
 
 
-def _safe_next(request):
-    target = request.POST.get("next") or request.GET.get("next")
+def _safe_next(request, target=None):
+    target = target or request.POST.get("next") or request.GET.get("next")
     if target and url_has_allowed_host_and_scheme(
         target, allowed_hosts={request.get_host()}, require_https=request.is_secure()
     ):
@@ -17,33 +28,25 @@ def _safe_next(request):
     return None
 
 
-def register(request):
+def _sign_in_page(request, template):
     if request.user.is_authenticated:
         return redirect("courses:dashboard")
-    form = RegisterForm(request.POST or None)
-    if request.method == "POST" and settings.FIREBASE_ENABLED:
-        # With Firebase on, accounts are created by Firebase in the browser.
-        form.add_error(None, "Please enable JavaScript to create your account.")
-    elif request.method == "POST" and form.is_valid():
-        user = form.save()
-        login(request, user, backend="django.contrib.auth.backends.ModelBackend")
-        messages.success(request, f"Welcome to LearnSpace, {user.first_name}! Your account is ready.")
-        return redirect(_safe_next(request) or "courses:dashboard")
-    return render(request, "accounts/register.html", {"form": form, "next": _safe_next(request) or ""})
+    error = None
+    if not settings.FIREBASE_ENABLED:
+        error = "Sign-in isn't set up yet: the Firebase files are missing on the server."
+    elif request.method == "POST":
+        # The Firebase script on the page handles the form.
+        error = "Please enable JavaScript to sign in."
+    form = {"non_field_errors": [error] if error else []}
+    return render(request, template, {"form": form, "next": _safe_next(request) or ""})
+
+
+def register(request):
+    return _sign_in_page(request, "accounts/register.html")
 
 
 def login_view(request):
-    if request.user.is_authenticated:
-        return redirect("courses:dashboard")
-    form = LoginForm(request, data=request.POST or None)
-    if request.method == "POST" and form.is_valid():
-        login(request, form.user)
-        if not form.cleaned_data["remember_me"]:
-            # Session ends when the browser closes.
-            request.session.set_expiry(0)
-        messages.success(request, f"Welcome back, {form.user.first_name or form.user.email}!")
-        return redirect(_safe_next(request) or "courses:dashboard")
-    return render(request, "accounts/login.html", {"form": form, "next": _safe_next(request) or ""})
+    return _sign_in_page(request, "accounts/login.html")
 
 
 @require_POST
@@ -53,34 +56,17 @@ def logout_view(request):
     return redirect("pages:home")
 
 
-# ---------------------------------------------------------------------------
-# Firebase sign-in
-# ---------------------------------------------------------------------------
-
-import json
-import logging
-
-from django.db import transaction
-from django.http import JsonResponse
-from django.urls import reverse
-
-from . import firebase as fb
-from .models import User
-
-logger = logging.getLogger(__name__)
-
-
 def _json_error(message, status=400):
     return JsonResponse({"ok": False, "error": message}, status=status)
 
 
 @require_POST
 def firebase_session(request):
-    """Turns a Firebase ID token from the browser into a Django sign-in.
+    """Turns a Firebase ID token from the browser into a site sign-in.
 
     The browser signs in with Firebase (email and password, or Google), then
-    posts the ID token here. We check it with the Firebase Admin SDK, find or
-    create the matching LearnSpace user, and start a normal Django session.
+    posts the ID token here. We check it with the Firebase Admin SDK, create
+    or update the person's profile in Firestore, and start the session.
     """
     if not settings.FIREBASE_ENABLED:
         return _json_error("Firebase sign-in is not set up on this server.", 404)
@@ -100,50 +86,33 @@ def firebase_session(request):
     if not email:
         return _json_error("This account has no email address, so it can't be used here.")
 
-    created = False
-    with transaction.atomic():
-        user = User.objects.select_for_update().filter(firebase_uid=uid).first()
-        if user is None:
-            existing = User.objects.select_for_update().filter(email__iexact=email).first()
-            if existing is not None:
-                if existing.firebase_uid and existing.firebase_uid != uid:
-                    return _json_error("This email belongs to a different account.", 409)
-                # Only link to an existing account when Firebase has confirmed
-                # the person owns the email, so nobody can take over an account
-                # by signing up in Firebase with someone else's address.
-                if not claims.get("email_verified"):
-                    return _json_error(
-                        "An account with this email already exists. Sign in with Google, "
-                        "or verify your email first.",
-                        409,
-                    )
-                existing.firebase_uid = uid
-                existing.save(update_fields=["firebase_uid"])
-                user = existing
-            else:
-                first = (payload.get("firstName") or "").strip()[:150]
-                last = (payload.get("lastName") or "").strip()[:150]
-                if not first and not last and claims.get("name"):
-                    first, _, last = claims["name"].partition(" ")
-                interest = payload.get("interest")
-                if interest not in User.Interest.values:
-                    interest = User.Interest.OTHER
-                user = User(email=email, firebase_uid=uid, first_name=first, last_name=last, interest=interest)
-                user.set_unusable_password()
-                user.save()
-                created = True
+    store = get_store()
+    profile = store.get_user(uid)
+    created = profile is None
+    if created:
+        first = (payload.get("firstName") or "").strip()[:150]
+        last = (payload.get("lastName") or "").strip()[:150]
+        if not first and not last and claims.get("name"):
+            first, _, last = claims["name"].partition(" ")
+        interest = payload.get("interest")
+        if interest not in INTERESTS:
+            interest = "other"
+        profile = {
+            "email": email, "first_name": first, "last_name": last, "interest": interest,
+            "is_active": True, "is_staff": False,
+        }
+        store.create_user(uid, profile)
+    else:
+        if not profile.get("is_active", True):
+            return _json_error("This account has been turned off. Please contact us.", 403)
+        if profile.get("email") != email:
+            store.save_user_profile(uid, {"email": email})
 
-    if not user.is_active:
-        return _json_error("This account has been turned off. Please contact us.", 403)
+    login(request, uid, remember=bool(payload.get("remember")))
+    store.save_user_profile(uid, {"last_login": now()})
 
-    login(request, user, backend="django.contrib.auth.backends.ModelBackend")
-    if not payload.get("remember"):
-        request.session.set_expiry(0)
-
-    target = payload.get("next")
-    if not (target and url_has_allowed_host_and_scheme(target, {request.get_host()}, request.is_secure())):
-        target = reverse("courses:dashboard")
-    name = user.first_name or user.email
+    target = _safe_next(request, payload.get("next")) or reverse("courses:dashboard")
+    name = profile.get("first_name") or email
     if created:
         messages.success(request, f"Welcome to LearnSpace, {name}! Your account is ready.")
     else:
@@ -152,6 +121,4 @@ def firebase_session(request):
 
 
 def firebase_password_reset(request):
-    if not settings.FIREBASE_ENABLED:
-        return redirect("accounts:password_reset")
     return render(request, "accounts/firebase_password_reset.html")

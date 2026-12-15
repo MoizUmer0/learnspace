@@ -1,4 +1,5 @@
-"""Checks Firebase ID tokens sent by the browser, using the Firebase Admin SDK."""
+"""The Firebase Admin SDK: checks ID tokens sent by the browser, and gives
+learnspace/store.py its connection to Firestore."""
 
 import threading
 
@@ -16,8 +17,8 @@ def get_app():
     global _app
     if _app is not None:
         return _app
-    if not settings.FIREBASE_ENABLED:
-        raise FirebaseNotConfigured("Firebase is not configured.")
+    if not settings.FIREBASE_CREDENTIALS:
+        raise FirebaseNotConfigured("No Firebase service account key is set up.")
     with _lock:
         if _app is None:
             import firebase_admin

@@ -9,5 +9,5 @@ urlpatterns = [
     path("my-learning/", views.dashboard, name="dashboard"),
     path("<slug:slug>/", views.course_detail, name="detail"),
     path("<slug:slug>/enroll/", views.enroll, name="enroll"),
-    path("<slug:slug>/modules/<int:module_id>/toggle/", views.toggle_module, name="toggle_module"),
+    path("<slug:slug>/modules/<str:module_id>/toggle/", views.toggle_module, name="toggle_module"),
 ]
