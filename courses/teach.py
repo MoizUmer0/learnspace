@@ -165,13 +165,22 @@ def _course_form_page(request, course=None):
     })
 
 
+def _waiting_for_approval(request):
+    messages.info(request, "Your teacher account is waiting for an admin to approve it. You can add courses after that.")
+    return redirect("teach:dashboard")
+
+
 @teacher_required
 def course_create(request):
+    if not request.user.can_teach:
+        return _waiting_for_approval(request)
     return _course_form_page(request)
 
 
 @teacher_required
 def course_edit(request, slug):
+    if not request.user.can_teach:
+        return _waiting_for_approval(request)
     return _course_form_page(request, _own_course_or_404(request, slug))
 
 

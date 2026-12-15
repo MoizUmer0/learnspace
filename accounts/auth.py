@@ -33,6 +33,7 @@ class SiteUser:
     last_name: str = ""
     interest: str = "other"
     role: str = "student"
+    teacher_approved: bool = True
     is_staff: bool = False
     is_active: bool = True
 
@@ -48,6 +49,7 @@ class SiteUser:
             last_name=data.get("last_name", ""),
             interest=data.get("interest", "other"),
             role=data.get("role") if data.get("role") in ROLES else "student",
+            teacher_approved=bool(data.get("teacher_approved", True)),
             is_staff=bool(data.get("is_staff", False)),
             is_active=bool(data.get("is_active", True)),
         )
@@ -55,6 +57,11 @@ class SiteUser:
     @property
     def is_teacher(self):
         return self.role == "teacher"
+
+    @property
+    def can_teach(self):
+        """Approved teachers and admins can create and edit courses."""
+        return (self.is_teacher and self.teacher_approved) or self.is_staff
 
     def get_full_name(self):
         return f"{self.first_name} {self.last_name}".strip()
@@ -71,6 +78,8 @@ class AnonymousUser:
     email = first_name = last_name = ""
     role = ""
     is_teacher = False
+    can_teach = False
+    teacher_approved = False
     is_staff = False
     is_active = False
     is_authenticated = False
@@ -132,12 +141,26 @@ def login_required(view):
 
 
 def teacher_required(view):
-    """Signed-in teachers only. Students get a "page not found"."""
+    """Signed-in teachers (and admins) only. Students get a "page not found"."""
 
     @login_required
     def wrapper(request, *args, **kwargs):
-        if not request.user.is_teacher:
+        if not (request.user.is_teacher or request.user.is_staff):
             raise Http404("This page is for teacher accounts.")
+        return view(request, *args, **kwargs)
+
+    wrapper.__name__ = view.__name__
+    wrapper.__doc__ = view.__doc__
+    return wrapper
+
+
+def staff_required(view):
+    """Signed-in admins (is_staff) only. Everyone else gets a "page not found"."""
+
+    @login_required
+    def wrapper(request, *args, **kwargs):
+        if not request.user.is_staff:
+            raise Http404("This page is for admins.")
         return view(request, *args, **kwargs)
 
     wrapper.__name__ = view.__name__

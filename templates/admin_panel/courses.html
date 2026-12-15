@@ -1,0 +1,53 @@
+{% extends 'admin_panel/_layout.html' %}
+{% block title %}Courses | Admin{% endblock %}
+{% block heading %}Courses{% endblock %}
+{% block panel %}
+        <div class="mb-5 flex flex-wrap items-center justify-between gap-3">
+          <p class="m-0 text-sm text-[#65756d]">Every course on the site, including drafts and the starter courses. Admins can edit any of them.</p>
+          <a href="{% url 'teach:create' %}" class="inline-block rounded-[9px] border border-solid border-[#176b52] bg-[#176b52] px-4 py-2 text-sm font-semibold !text-white no-underline">+ New course</a>
+        </div>
+        <div class="overflow-x-auto rounded-2xl border border-solid border-[#dfe7de] bg-white">
+          <table class="w-full border-collapse text-sm">
+            <thead>
+              <tr class="text-left text-xs uppercase tracking-[0.06em] text-[#65756d]">
+                <th class="px-4 py-3 font-semibold">Course</th>
+                <th class="px-4 py-3 font-semibold">Teacher</th>
+                <th class="px-4 py-3 font-semibold">Students</th>
+                <th class="px-4 py-3 font-semibold">Status</th>
+                <th class="px-4 py-3 font-semibold text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for row in rows %}{% with course=row.course %}
+              <tr class="border-0 border-t border-solid border-[#edf1ea] align-top">
+                <td class="px-4 py-3">
+                  <a href="{{ course.get_absolute_url }}" class="font-semibold text-[#176b52] no-underline hover:text-[#0e4433]">{{ course.title }}</a>
+                  <p class="m-0 text-[#65756d]">{{ course.get_category_display }} · {{ course.num_modules }} module{{ course.num_modules|pluralize }}</p>
+                </td>
+                <td class="px-4 py-3">{{ course.instructor }}{% if not course.owner_uid %}<p class="m-0 text-xs text-[#65756d]">Starter course</p>{% endif %}</td>
+                <td class="px-4 py-3">{{ row.students }}</td>
+                <td class="px-4 py-3">
+                  {% if course.is_published %}<span class="text-xs font-semibold text-[#176b52]">Published</span>{% else %}<span class="inline-flex rounded-md bg-[#fbf6e9] px-2 py-[2px] text-xs font-semibold text-[#6b5520]">Draft</span>{% endif %}
+                  {% if course.is_featured %}<span class="ml-1 inline-flex rounded-md bg-[#edf4e9] px-2 py-[2px] text-xs font-semibold text-[#176b52]">On home page</span>{% endif %}
+                </td>
+                <td class="px-4 py-3">
+                  <div class="flex flex-wrap justify-end gap-1.5">
+                    <a href="{% url 'teach:edit' course.slug %}" class="inline-block rounded-[8px] border border-solid border-[#176b52] bg-[#176b52] px-2.5 py-1.5 text-xs font-semibold !text-white no-underline">Edit</a>
+                    <form method="post" action="{% url 'admin_panel:course_action' course.slug %}" class="m-0 flex gap-1.5">
+                      {% csrf_token %}
+                      {% if course.is_published %}<button type="submit" name="action" value="unpublish" data-loading-text="Saving…" class="cursor-pointer rounded-[8px] border border-solid border-[#bccfc0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#176b52]">Unpublish</button>
+                      {% else %}<button type="submit" name="action" value="publish" data-loading-text="Saving…" class="cursor-pointer rounded-[8px] border border-solid border-[#bccfc0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#176b52]">Publish</button>{% endif %}
+                      {% if course.is_featured %}<button type="submit" name="action" value="unfeature" data-loading-text="Saving…" class="cursor-pointer rounded-[8px] border border-solid border-[#bccfc0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#176b52]">Remove from home</button>
+                      {% else %}<button type="submit" name="action" value="feature" data-loading-text="Saving…" class="cursor-pointer rounded-[8px] border border-solid border-[#bccfc0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#176b52]">Show on home</button>{% endif %}
+                    </form>
+                    <a href="{% url 'admin_panel:course_delete' course.slug %}" class="inline-block rounded-[8px] border border-solid border-[#e7c3bb] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#8a3b2b] no-underline">Delete</a>
+                  </div>
+                </td>
+              </tr>
+              {% endwith %}{% empty %}
+              <tr><td colspan="5" class="px-4 py-6 text-[#65756d]">No courses yet.</td></tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+{% endblock %}

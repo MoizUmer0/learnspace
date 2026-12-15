@@ -1,0 +1,14 @@
+{% extends 'base.html' %}
+{% block content %}
+      <div class="pt-10 pb-16 mx-auto max-w-[1240px] px-5 sm:px-7">
+        <p class="m-0 text-xs font-semibold uppercase tracking-[0.08em] text-[#65756d]">Admin</p>
+        <h1 class="mt-1 mb-5 font-bold leading-[1.18] tracking-[-0.035em] text-[clamp(1.8rem,3.5vw,2.8rem)]">{% block heading %}{% endblock %}</h1>
+        <nav aria-label="Admin sections" class="mb-7 flex flex-wrap gap-2 border-0 border-b border-solid border-[#dfe7de] pb-3 text-sm font-semibold">
+          <a href="{% url 'admin_panel:overview' %}" class="rounded-[9px] px-3.5 py-2 no-underline {% if tab == 'overview' %}bg-[#176b52] !text-white{% else %}text-[#176b52] hover:bg-[#edf4e9]{% endif %}"{% if tab == 'overview' %} aria-current="page"{% endif %}>Overview</a>
+          <a href="{% url 'admin_panel:people' %}" class="rounded-[9px] px-3.5 py-2 no-underline {% if tab == 'people' %}bg-[#176b52] !text-white{% else %}text-[#176b52] hover:bg-[#edf4e9]{% endif %}"{% if tab == 'people' %} aria-current="page"{% endif %}>Students &amp; teachers</a>
+          <a href="{% url 'admin_panel:courses' %}" class="rounded-[9px] px-3.5 py-2 no-underline {% if tab == 'courses' %}bg-[#176b52] !text-white{% else %}text-[#176b52] hover:bg-[#edf4e9]{% endif %}"{% if tab == 'courses' %} aria-current="page"{% endif %}>Courses</a>
+          <a href="{% url 'admin_panel:messages' %}" class="rounded-[9px] px-3.5 py-2 no-underline {% if tab == 'messages' %}bg-[#176b52] !text-white{% else %}text-[#176b52] hover:bg-[#edf4e9]{% endif %}"{% if tab == 'messages' %} aria-current="page"{% endif %}>Contact messages</a>
+        </nav>
+        {% block panel %}{% endblock %}
+      </div>
+{% endblock %}

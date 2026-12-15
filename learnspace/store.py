@@ -17,7 +17,9 @@ Firestore layout:
         name, email, subject, message, user_key, created_at, is_resolved
     users/{firebase uid}
         email, first_name, last_name, interest, role ("student" or
-        "teacher"), is_active, is_staff, created_at, updated_at, last_login
+        "teacher"), teacher_approved (false while a new teacher waits for an
+        admin; missing means approved), is_active, is_staff, created_at,
+        updated_at, last_login
 
 There is no local database at all: sign-in sessions are kept in a signed
 cookie that only holds the Firebase user ID (see accounts/auth.py).
@@ -317,11 +319,45 @@ class FirestoreStore:
         result.sort(key=lambda e: e.enrolled_at or now(), reverse=True)
         return result
 
+    def delete_course(self, slug):
+        """Deletes a course and its enrolments."""
+        from google.cloud.firestore_v1.base_query import FieldFilter
+
+        query = self.db.collection(ENROLLMENTS).where(filter=FieldFilter("course_slug", "==", slug))
+        for snap in query.stream():
+            snap.reference.delete()
+        self.db.collection(COURSES).document(slug).delete()
+
+    def count_all_enrollments(self):
+        return int(self.db.collection(ENROLLMENTS).count().get()[0][0].value)
+
     # Contact messages
     def add_contact_message(self, data):
         ref = self.db.collection(CONTACT_MESSAGES).document()
         ref.set({**data, "created_at": now(), "is_resolved": False})
         return ref.id
+
+    def list_contact_messages(self):
+        snaps = self.db.collection(CONTACT_MESSAGES).stream()
+        rows = [{"id": s.id, **s.to_dict()} for s in snaps]
+        rows.sort(key=lambda m: m.get("created_at") or now(), reverse=True)
+        return rows
+
+    def set_contact_message_resolved(self, message_id, resolved):
+        self.db.collection(CONTACT_MESSAGES).document(message_id).update({"is_resolved": bool(resolved)})
+
+    def list_users(self):
+        rows = [{"uid": s.id, **s.to_dict()} for s in self.db.collection(USERS).stream()]
+        rows.sort(key=lambda u: u.get("created_at") or now(), reverse=True)
+        return rows
+
+    def find_user_by_email(self, email):
+        from google.cloud.firestore_v1.base_query import FieldFilter
+
+        query = self.db.collection(USERS).where(filter=FieldFilter("email", "==", email.strip().lower()))
+        for snap in query.limit(1).stream():
+            return snap.id, snap.to_dict()
+        return None, None
 
     # Student profiles
     def get_user(self, key):
@@ -426,11 +462,45 @@ class MemoryStore:
         result.sort(key=lambda e: e.enrolled_at, reverse=True)
         return result
 
+    def delete_course(self, slug):
+        with self._lock:
+            self.courses.pop(slug, None)
+            for doc_id in [k for k, d in self.enrollments.items() if d["course_slug"] == slug]:
+                del self.enrollments[doc_id]
+
+    def count_all_enrollments(self):
+        with self._lock:
+            return len(self.enrollments)
+
     def add_contact_message(self, data):
         doc_id = uuid.uuid4().hex
         with self._lock:
             self.contact_messages[doc_id] = {**data, "created_at": now(), "is_resolved": False}
         return doc_id
+
+    def list_contact_messages(self):
+        with self._lock:
+            rows = [{"id": k, **copy.deepcopy(d)} for k, d in self.contact_messages.items()]
+        rows.sort(key=lambda m: m["created_at"], reverse=True)
+        return rows
+
+    def set_contact_message_resolved(self, message_id, resolved):
+        with self._lock:
+            self.contact_messages[message_id]["is_resolved"] = bool(resolved)
+
+    def list_users(self):
+        with self._lock:
+            rows = [{"uid": k, **copy.deepcopy(d)} for k, d in self.users.items()]
+        rows.sort(key=lambda u: u.get("created_at") or now(), reverse=True)
+        return rows
+
+    def find_user_by_email(self, email):
+        email = email.strip().lower()
+        with self._lock:
+            for uid, data in self.users.items():
+                if data.get("email") == email:
+                    return uid, copy.deepcopy(data)
+        return None, None
 
     def get_user(self, key):
         with self._lock:

@@ -21,8 +21,14 @@ database.
   modules, and see their progress under **My learning**.
 - **Contact form:** messages are saved to Firestore. An email notification can
   be turned on too.
-- **Admin:** the Firebase console. Students with `is_staff` set to true see an
-  "Admin" link to it.
+- **Admin pages** (`/admin-panel/`): for accounts with `is_staff` set. An
+  overview with counts; every student and teacher, with buttons to approve
+  teachers, change someone between student and teacher, make or remove admins
+  and turn accounts off or on; every course (including drafts and the six
+  starter courses) to edit, publish, unpublish, show on the home page or
+  delete; and the contact messages, which can be marked as handled.
+- **Teacher approval:** new teacher sign-ups wait for an admin to approve them
+  before they can create courses.
 
 ## Run it on Windows
 
@@ -48,8 +54,21 @@ There's no `migrate` step: Django has no database here, so there are no
 migrations. If an old `db.sqlite3` file is still in the folder you can delete
 it, because nothing uses it.
 
-Run the tests with `python manage.py test` (55 tests). They use an in-memory copy of the
+Run the tests with `python manage.py test` (71 tests). They use an in-memory copy of the
 data and never touch your real Firestore database.
+
+## Make yourself an admin
+
+Sign up on the site first, then run this in the `backend` folder with your
+email address:
+
+```powershell
+.venv\Scripts\python manage.py make_admin you@example.com
+```
+
+Sign in again and an **Admin** link appears at the top of every page. Add
+`--remove` to take admin access away. Admins can also make other people
+admins from the admin pages.
 
 ## Pages
 
@@ -63,6 +82,7 @@ data and never touch your real Firestore database.
 | `/contact/` | Help and contact form |
 | `/teach/` | A teacher's courses, with student counts |
 | `/teach/new/`, `/teach/<slug>/edit/` | Create or edit a course and its modules |
+| `/admin-panel/` | Admin overview; also `people/`, `courses/` and `messages/` |
 | `/accounts/register/`, `/accounts/login/` | Sign up and sign in |
 | `/accounts/password-reset/` | Forgot password (Firebase sends the email) |
 | `/accounts/firebase/session/` | Where the browser sends the Firebase token (not a page) |
@@ -110,7 +130,7 @@ On a server you can use environment variables instead: `FIREBASE_WEB_CONFIG`
 
 | Collection | One document per | Fields |
 | --- | --- | --- |
-| `users` | student or teacher (ID = Firebase user ID) | email, first_name, last_name, interest, role (`student` or `teacher`; missing means student), is_active, is_staff, created_at, last_login |
+| `users` | student or teacher (ID = Firebase user ID) | email, first_name, last_name, interest, role (`student` or `teacher`; missing means student), teacher_approved (false while a new teacher waits; missing means approved), is_active, is_staff, created_at, last_login |
 | `courses` | course (ID = its web address, e.g. `python-essentials`) | title, category (`development`, `design` or `data`), level, instructor, summary, description, hours, icon, card_background, card_text, is_published, is_featured, sort_order, modules (list of `{id, title, summary}`), owner_uid (the teacher who made it in the site) |
 | `enrollments` | student + course (`<user ID>__<course>`) | user_key, user_email, course_slug, course_title, enrolled_at, completed_modules |
 | `contact_messages` | message | name, email, subject, message, user_key, created_at, is_resolved |

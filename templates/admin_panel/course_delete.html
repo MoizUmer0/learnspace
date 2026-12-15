@@ -1,0 +1,14 @@
+{% extends 'admin_panel/_layout.html' %}
+{% block title %}Delete {{ course.title }} | Admin{% endblock %}
+{% block heading %}Delete a course{% endblock %}
+{% block panel %}
+        <div class="max-w-[640px] rounded-2xl border border-solid border-[#e7c3bb] bg-white p-6">
+          <p class="m-0 text-lg font-semibold">Delete “{{ course.title }}”?</p>
+          <p class="mt-2 text-[#3c5249]">This removes the course{% if students %} and the enrolments and progress of its {{ students }} student{{ students|pluralize }}{% endif %} from Firebase. It can't be undone. To hide it instead, unpublish it.</p>
+          <form method="post" class="mt-5 flex flex-wrap gap-3">
+            {% csrf_token %}
+            <button type="submit" data-loading-text="Deleting…" class="cursor-pointer rounded-[9px] border border-solid border-[#a33a2a] bg-[#a33a2a] px-4 py-2.5 text-sm font-semibold text-white">Delete course</button>
+            <a href="{% url 'admin_panel:courses' %}" class="inline-block rounded-[9px] border border-solid border-[#bccfc0] px-4 py-2.5 text-sm font-semibold text-[#176b52] no-underline">Keep it</a>
+          </form>
+        </div>
+{% endblock %}

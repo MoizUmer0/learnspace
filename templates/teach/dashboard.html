@@ -7,8 +7,9 @@
             <h1 class="m-0 font-bold leading-[1.18] tracking-[-0.035em] text-[clamp(2rem,4vw,3.4rem)]">Hi {{ user.first_name|default:user.email }}, here's your teaching.</h1>
             <p class="mt-3 mb-0 text-[#65756d]">Create courses, add their modules, and publish them when they're ready.</p>
           </div>
-          <a href="{% url 'teach:create' %}" class="inline-block rounded-[9px] border border-solid border-[#176b52] bg-[#176b52] px-[1.15rem] py-[0.7rem] text-sm font-semibold !text-white no-underline hover:border-[#10513f] hover:bg-[#10513f] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4">+ New course</a>
+          {% if user.can_teach %}<a href="{% url 'teach:create' %}" class="inline-block rounded-[9px] border border-solid border-[#176b52] bg-[#176b52] px-[1.15rem] py-[0.7rem] text-sm font-semibold !text-white no-underline hover:border-[#10513f] hover:bg-[#10513f] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4">+ New course</a>{% endif %}
         </div>
+        {% if not user.can_teach %}<div role="status" class="mt-6 rounded-[9px] border border-solid border-[#e6d6ae] bg-[#fbf6e9] px-4 py-3 text-sm text-[#6b5520]"><strong>Waiting for approval.</strong> An admin needs to approve your teacher account before you can create courses. You'll see the New course button here once they have.</div>{% endif %}
         <div class="mt-8 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
           {% for row in rows %}{% with course=row.course %}
           <article class="rounded-2xl border border-solid border-[#dfe7de] bg-white p-5">
@@ -26,7 +27,7 @@
           {% endwith %}{% empty %}
           <div class="rounded-2xl border border-solid border-[#dfe7de] bg-white p-6 md:col-span-2 xl:col-span-3">
             <p class="m-0">You haven't created a course yet.</p>
-            <a href="{% url 'teach:create' %}" class="mt-4 inline-block rounded-[9px] border border-solid border-[#176b52] bg-[#176b52] px-4 py-2 text-sm font-semibold !text-white no-underline">Create your first course</a>
+            {% if user.can_teach %}<a href="{% url 'teach:create' %}" class="mt-4 inline-block rounded-[9px] border border-solid border-[#176b52] bg-[#176b52] px-4 py-2 text-sm font-semibold !text-white no-underline">Create your first course</a>{% endif %}
           </div>
           {% endfor %}
         </div>

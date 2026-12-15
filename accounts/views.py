@@ -111,6 +111,8 @@ def firebase_session(request):
             "email": email, "first_name": first, "last_name": last, "interest": interest,
             "role": chosen_role or "student", "is_active": True, "is_staff": False,
         }
+        if profile["role"] == "teacher":
+            profile["teacher_approved"] = False  # An admin approves new teachers.
         store.create_user(uid, profile)
     else:
         if not profile.get("is_active", True):
@@ -132,7 +134,9 @@ def firebase_session(request):
         reverse("teach:dashboard") if is_teacher else reverse("courses:dashboard")
     )
     name = profile.get("first_name") or email
-    if created:
+    if created and profile["role"] == "teacher":
+        messages.success(request, f"Welcome to LearnSpace, {name}! An admin will approve your teacher account soon.")
+    elif created:
         messages.success(request, f"Welcome to LearnSpace, {name}! Your account is ready.")
     else:
         messages.success(request, f"Welcome back, {name}!")

@@ -1,0 +1,29 @@
+{% extends 'admin_panel/_layout.html' %}
+{% block title %}Contact messages | Admin{% endblock %}
+{% block heading %}Contact messages{% endblock %}
+{% block panel %}
+        <div class="mb-5 flex gap-2 text-sm">
+          <a href="?show=open" class="rounded-full border border-solid px-3 py-1 no-underline {% if show == 'open' %}border-[#176b52] bg-[#176b52] !text-white{% else %}border-[#bccfc0] text-[#176b52]{% endif %}">Open</a>
+          <a href="?show=all" class="rounded-full border border-solid px-3 py-1 no-underline {% if show != 'open' %}border-[#176b52] bg-[#176b52] !text-white{% else %}border-[#bccfc0] text-[#176b52]{% endif %}">All</a>
+        </div>
+        <ul class="m-0 p-0 list-none space-y-3">
+          {% for m in rows %}
+          <li class="rounded-2xl border border-solid border-[#dfe7de] bg-white p-5{% if m.is_resolved %} opacity-70{% endif %}">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div>
+                <p class="m-0 font-semibold">{{ m.subject }}</p>
+                <p class="m-0 text-sm text-[#65756d]">{{ m.name }} · <a href="mailto:{{ m.email }}" data-no-loading class="text-[#176b52]">{{ m.email }}</a> · {{ m.created_at|date:"j M Y, H:i" }}</p>
+              </div>
+              <form method="post" action="{% url 'admin_panel:message_action' m.id %}" class="m-0">
+                {% csrf_token %}<input type="hidden" name="back" value="{{ request.get_full_path }}" />
+                {% if m.is_resolved %}<button type="submit" name="action" value="reopen" data-loading-text="Saving…" class="cursor-pointer rounded-[8px] border border-solid border-[#bccfc0] bg-white px-2.5 py-1.5 text-xs font-semibold text-[#176b52]">Mark open</button>
+                {% else %}<button type="submit" name="action" value="resolve" data-loading-text="Saving…" class="cursor-pointer rounded-[8px] border border-solid border-[#176b52] bg-[#176b52] px-2.5 py-1.5 text-xs font-semibold text-white">Mark handled</button>{% endif %}
+              </form>
+            </div>
+            <p class="mt-3 mb-0 whitespace-pre-line text-[#3c5249]">{{ m.message }}</p>
+          </li>
+          {% empty %}
+          <li class="text-[#65756d]">No {% if show == 'open' %}open {% endif %}messages.</li>
+          {% endfor %}
+        </ul>
+{% endblock %}

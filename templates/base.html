@@ -71,7 +71,7 @@
         </nav>
         <div class="flex items-center gap-3">
           {% if user.is_authenticated %}
-          {% if user.is_staff %}<a href="{{ firebase_console_url }}" target="_blank" rel="noopener" class="hidden lg:inline text-xs font-semibold text-[#176b52] no-underline hover:text-[#0e4433]">Admin</a>{% endif %}
+          {% if user.is_staff %}<a href="{% url 'admin_panel:overview' %}" class="hidden lg:inline text-xs font-semibold text-[#176b52] no-underline hover:text-[#0e4433]">Admin</a>{% endif %}
           <form method="post" action="{% url 'accounts:logout' %}" class="m-0 hidden lg:inline">
             {% csrf_token %}
             <button type="submit" class="cursor-pointer border-0 bg-transparent p-0 hidden lg:inline text-xs font-semibold text-[#176b52] no-underline hover:text-[#0e4433] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4">Sign out</button>
@@ -150,7 +150,7 @@
               class="text-[#176b52] no-underline hover:text-[#0e4433] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4 mb-2 block !text-[#65756d]"
               >Teaching dashboard</a
             >{% endif %}{% if user.is_staff %}<a
-              href="{{ firebase_console_url }}" target="_blank" rel="noopener"
+              href="{% url 'admin_panel:overview' %}"
               class="text-[#176b52] no-underline hover:text-[#0e4433] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4 mb-2 block !text-[#65756d]"
               >Admin dashboard</a
             >{% endif %}{% if not user.is_authenticated %}<a

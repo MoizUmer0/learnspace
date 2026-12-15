@@ -91,8 +91,7 @@ class FirebaseSessionTests(StoreTestCase):
 
     def test_staff_sees_admin_link(self):
         self.sign_in(is_staff=True)
-        with override_settings(FIREBASE_CONSOLE_URL="https://console.example/fs"):
-            self.assertContains(self.client.get("/"), "https://console.example/fs")
+        self.assertContains(self.client.get("/"), 'href="/admin-panel/"')
         self.store.users["uid-1"]["is_staff"] = False
         self.assertNotContains(self.client.get("/"), "Admin dashboard")
 
