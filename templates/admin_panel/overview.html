@@ -2,9 +2,10 @@
 {% block title %}Admin{% endblock %}
 {% block heading %}Overview{% endblock %}
 {% block panel %}
-        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-4">
+        <div class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-7 gap-4">
           <a href="{% url 'admin_panel:people' %}?show=student" class="rounded-2xl border border-solid border-[#dfe7de] bg-white p-5 no-underline text-[#18352d] hover:border-[#176b52]"><span class="block text-3xl font-bold">{{ stats.students }}</span><span class="text-sm text-[#65756d]">Students</span></a>
           <a href="{% url 'admin_panel:people' %}?show=teacher" class="rounded-2xl border border-solid border-[#dfe7de] bg-white p-5 no-underline text-[#18352d] hover:border-[#176b52]"><span class="block text-3xl font-bold">{{ stats.teachers }}</span><span class="text-sm text-[#65756d]">Teachers</span></a>
+          <a href="{% url 'admin_panel:people' %}?show=admin" class="rounded-2xl border border-solid border-[#dfe7de] bg-white p-5 no-underline text-[#18352d] hover:border-[#176b52]"><span class="block text-3xl font-bold">{{ stats.admins }}</span><span class="text-sm text-[#65756d]">Admins</span></a>
           <a href="{% url 'admin_panel:people' %}?show=pending" class="rounded-2xl border border-solid {% if stats.pending %}border-[#e6d6ae] bg-[#fbf6e9]{% else %}border-[#dfe7de] bg-white{% endif %} p-5 no-underline text-[#18352d] hover:border-[#176b52]"><span class="block text-3xl font-bold">{{ stats.pending }}</span><span class="text-sm text-[#65756d]">Teachers to approve</span></a>
           <a href="{% url 'admin_panel:courses' %}" class="rounded-2xl border border-solid border-[#dfe7de] bg-white p-5 no-underline text-[#18352d] hover:border-[#176b52]"><span class="block text-3xl font-bold">{{ stats.courses }}</span><span class="text-sm text-[#65756d]">Courses ({{ stats.drafts }} draft{{ stats.drafts|pluralize }})</span></a>
           <div class="rounded-2xl border border-solid border-[#dfe7de] bg-white p-5"><span class="block text-3xl font-bold">{{ stats.enrollments }}</span><span class="text-sm text-[#65756d]">Enrolments</span></div>

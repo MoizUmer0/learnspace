@@ -158,7 +158,11 @@ if (loginForm) {
     event.preventDefault();
     run(loginForm, async function () {
       const cred = await signInWithEmailAndPassword(auth, value(loginForm, 'email'), loginForm.querySelector('[name="password"]').value);
-      await startSession(loginForm, cred.user, { remember: value(loginForm, 'remember_me'), role: chosenRole(loginForm) });
+      await startSession(loginForm, cred.user, {
+        remember: value(loginForm, 'remember_me'),
+        role: chosenRole(loginForm),
+        admin: loginForm.dataset.admin === 'true',
+      });
     });
   });
 }
@@ -201,7 +205,7 @@ document.querySelectorAll('[data-firebase-google]').forEach(function (button) {
   button.addEventListener('click', function () {
     run(form, async function () {
       const cred = await signInWithPopup(auth, new GoogleAuthProvider());
-      const extra = { remember: true, role: chosenRole(form) };
+      const extra = { remember: true, role: chosenRole(form), admin: form.dataset.admin === 'true' };
       if (form.dataset.firebaseForm === 'register') extra.interest = value(form, 'interest');
       if (form.dataset.firebaseForm === 'login') extra.remember = value(form, 'remember_me');
       await startSession(form, cred.user, extra);

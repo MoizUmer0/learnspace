@@ -21,13 +21,36 @@ class AdminPanelTests(StoreTestCase):
     def test_only_admins_can_open_it(self):
         self.sign_in(uid="s1", email="stu@example.com")
         for name in ("overview", "people", "courses", "messages"):
-            self.assertEqual(self.client.get(reverse(f"admin_panel:{name}")).status_code, 404)
-        self.assertEqual(self.act("t1", "approve").status_code, 404)
+            resp = self.client.get(reverse(f"admin_panel:{name}"))
+            self.assertTrue(resp["Location"].startswith(reverse("admin_panel:login")))
+        self.assertTrue(self.act("t1", "approve")["Location"].startswith(reverse("admin_panel:login")))
         self.assertFalse(self.store.get_user("t1")["teacher_approved"])
 
-    def test_signed_out_people_are_sent_to_sign_in(self):
+    def test_signed_out_people_get_the_admin_sign_in_page(self):
         resp = self.client.get(reverse("admin_panel:overview"))
-        self.assertIn(reverse("accounts:login"), resp["Location"])
+        self.assertEqual(resp["Location"], "/admin/login/?next=%2Fadmin%2F")
+        page = self.client.get(resp["Location"])
+        self.assertContains(page, "Admin sign-in")
+        self.assertContains(page, 'data-admin="true"')
+
+    def test_admin_sign_in_lets_admins_in(self):
+        self.store.create_user("a1", {"email": "admin@example.com", "is_staff": True, "is_active": True})
+        resp = self.firebase_post({"idToken": "t", "admin": True, "next": "/admin/"}, {"uid": "a1", "email": "admin@example.com"})
+        self.assertEqual(resp.json()["redirect"], "/admin/")
+        self.assertEqual(self.client.get(reverse("admin_panel:overview")).status_code, 200)
+
+    def test_admin_sign_in_refuses_everyone_else(self):
+        resp = self.firebase_post({"idToken": "t", "admin": True}, {"uid": "s1", "email": "stu@example.com"})
+        self.assertEqual(resp.status_code, 403)
+        self.assertIn("isn't an admin", resp.json()["error"])
+        self.assertNotIn("firebase_uid", self.client.session)
+        # A new Google account can't be created from the admin sign-in page.
+        self.firebase_post({"idToken": "t", "admin": True}, {"uid": "new", "email": "new@example.com"})
+        self.assertIsNone(self.store.get_user("new"))
+
+    def test_admins_skip_the_admin_sign_in_page(self):
+        self.sign_in_admin()
+        self.assertRedirects(self.client.get(reverse("admin_panel:login")), reverse("admin_panel:overview"))
 
     def test_overview_lists_teachers_waiting(self):
         self.sign_in_admin()
@@ -122,6 +145,28 @@ class AdminPanelTests(StoreTestCase):
     def test_header_admin_link(self):
         self.sign_in_admin()
         self.assertContains(self.client.get(reverse("pages:about")), f'href="{reverse("admin_panel:overview")}"')
+
+
+class AdminAccountTests(StoreTestCase):
+    def test_admin_is_shown_as_admin_not_student(self):
+        self.sign_in(uid="a1", email="admin@example.com", first_name="Ada", is_staff=True)
+        self.store.create_user("s1", {"email": "stu@example.com", "role": "student", "is_active": True})
+        students = self.client.get(reverse("admin_panel:people") + "?show=student")
+        self.assertNotContains(students, "admin@example.com")
+        self.assertContains(students, "stu@example.com")
+        self.assertContains(self.client.get(reverse("admin_panel:people") + "?show=admin"), "admin@example.com")
+        page = self.client.get(reverse("pages:about"))
+        self.assertContains(page, '>Admin</a>')
+        self.assertNotContains(page, ">My learning</a>")
+
+    def test_admin_lands_on_admin_page_with_either_slider(self):
+        self.store.create_user("a1", {"email": "admin@example.com", "is_staff": True, "is_active": True})
+        for role in ("student", "teacher"):
+            resp = self.firebase_post({"idToken": "t", "role": role}, {"uid": "a1", "email": "admin@example.com"})
+            self.assertEqual(resp.json()["redirect"], "/admin/")
+
+    def test_old_address_redirects(self):
+        self.assertRedirects(self.client.get("/admin-panel/"), "/admin/", fetch_redirect_response=False)
 
 
 class MakeAdminCommandTests(StoreTestCase):

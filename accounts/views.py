@@ -30,6 +30,8 @@ def _safe_next(request, target=None):
 
 def home_for(user):
     """Where someone lands after signing in."""
+    if getattr(user, "is_staff", False):
+        return reverse("admin_panel:overview")
     return reverse("teach:dashboard") if getattr(user, "is_teacher", False) else reverse("courses:dashboard")
 
 
@@ -98,6 +100,9 @@ def firebase_session(request):
 
     store = get_store()
     profile = store.get_user(uid)
+    if payload.get("admin") and not (profile and profile.get("is_staff") and profile.get("is_active", True)):
+        # The admin sign-in page only lets admins in, and never creates accounts.
+        return _json_error("This account isn't an admin. Sign in with an admin account.", 403)
     created = profile is None
     if created:
         first = (payload.get("firstName") or "").strip()[:150]
@@ -118,7 +123,7 @@ def firebase_session(request):
         if not profile.get("is_active", True):
             return _json_error("This account has been turned off. Please contact us.", 403)
         role = profile.get("role") if profile.get("role") in ROLES else "student"
-        if chosen_role and chosen_role != role:
+        if chosen_role and chosen_role != role and not profile.get("is_staff"):
             other = "Teacher" if role == "teacher" else "Student"
             return _json_error(
                 f"This is a {role} account. Move the slider to {other} and sign in again.", 403
@@ -129,10 +134,13 @@ def firebase_session(request):
     login(request, uid, remember=bool(payload.get("remember")))
     store.save_user_profile(uid, {"last_login": now()})
 
-    is_teacher = (profile.get("role") == "teacher")
-    target = _safe_next(request, payload.get("next")) or (
-        reverse("teach:dashboard") if is_teacher else reverse("courses:dashboard")
-    )
+    if profile.get("is_staff"):
+        landing = reverse("admin_panel:overview")
+    elif profile.get("role") == "teacher":
+        landing = reverse("teach:dashboard")
+    else:
+        landing = reverse("courses:dashboard")
+    target = _safe_next(request, payload.get("next")) or landing
     name = profile.get("first_name") or email
     if created and profile["role"] == "teacher":
         messages.success(request, f"Welcome to LearnSpace, {name}! An admin will approve your teacher account soon.")

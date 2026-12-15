@@ -23,5 +23,5 @@ class Command(BaseCommand):
             self.stdout.write(self.style.SUCCESS(f"{email} is no longer an admin."))
         else:
             self.stdout.write(self.style.SUCCESS(
-                f"{email} is now an admin. Sign in and use the Admin link at the top of the page."
+                f"{email} is now an admin. Open /admin/ (for example http://127.0.0.1:8000/admin/) and sign in."
             ))

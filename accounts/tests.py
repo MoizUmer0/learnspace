@@ -91,7 +91,7 @@ class FirebaseSessionTests(StoreTestCase):
 
     def test_staff_sees_admin_link(self):
         self.sign_in(is_staff=True)
-        self.assertContains(self.client.get("/"), 'href="/admin-panel/"')
+        self.assertContains(self.client.get("/"), 'href="/admin/"')
         self.store.users["uid-1"]["is_staff"] = False
         self.assertNotContains(self.client.get("/"), "Admin dashboard")
 

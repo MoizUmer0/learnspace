@@ -21,7 +21,7 @@ database.
   modules, and see their progress under **My learning**.
 - **Contact form:** messages are saved to Firestore. An email notification can
   be turned on too.
-- **Admin pages** (`/admin-panel/`): for accounts with `is_staff` set. An
+- **Admin pages** (`/admin/`): for accounts with `is_staff` set. An
   overview with counts; every student and teacher, with buttons to approve
   teachers, change someone between student and teacher, make or remove admins
   and turn accounts off or on; every course (including drafts and the six
@@ -66,7 +66,7 @@ email address:
 .venv\Scripts\python manage.py make_admin you@example.com
 ```
 
-Sign in again and an **Admin** link appears at the top of every page. Add
+Then open http://127.0.0.1:8000/admin/. It asks you to sign in with an admin account (email and password, or Google) and only lets admins in; anyone else is refused. After that you land on the admin page, and an **Admin** button is at the top of every page. Admins are shown as admins, not students, in the lists. Add
 `--remove` to take admin access away. Admins can also make other people
 admins from the admin pages.
 
@@ -82,7 +82,7 @@ admins from the admin pages.
 | `/contact/` | Help and contact form |
 | `/teach/` | A teacher's courses, with student counts |
 | `/teach/new/`, `/teach/<slug>/edit/` | Create or edit a course and its modules |
-| `/admin-panel/` | Admin overview; also `people/`, `courses/` and `messages/` |
+| `/admin/` | Admin overview; also `people/`, `courses/` and `messages/` |
 | `/accounts/register/`, `/accounts/login/` | Sign up and sign in |
 | `/accounts/password-reset/` | Forgot password (Firebase sends the email) |
 | `/accounts/firebase/session/` | Where the browser sends the Firebase token (not a page) |

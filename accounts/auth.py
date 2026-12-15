@@ -155,12 +155,11 @@ def teacher_required(view):
 
 
 def staff_required(view):
-    """Signed-in admins (is_staff) only. Everyone else gets a "page not found"."""
+    """Signed-in admins (is_staff) only. Anyone else is sent to the admin sign-in page."""
 
-    @login_required
     def wrapper(request, *args, **kwargs):
         if not request.user.is_staff:
-            raise Http404("This page is for admins.")
+            return redirect(f"{reverse('admin_panel:login')}?{urlencode({'next': request.get_full_path()})}")
         return view(request, *args, **kwargs)
 
     wrapper.__name__ = view.__name__

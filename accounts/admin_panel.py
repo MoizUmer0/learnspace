@@ -1,4 +1,4 @@
-"""The admin pages (/admin-panel/), for accounts with is_staff set.
+"""The admin pages (/admin/), for accounts with is_staff set.
 
 Admins see every student and teacher, change roles, approve new teachers,
 turn accounts on and off, manage every course (including drafts and the
@@ -11,7 +11,7 @@ from django.conf import settings
 from django.contrib import messages
 from django.http import Http404
 from django.shortcuts import redirect, render
-from django.urls import path
+from django.urls import path, reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
@@ -43,6 +43,13 @@ def _role(profile):
     return profile.get("role") if profile.get("role") in ("student", "teacher") else "student"
 
 
+def _account_type(profile):
+    """What the lists show: admins are shown as admins, not as students."""
+    if profile.get("is_staff"):
+        return "admin"
+    return _role(profile)
+
+
 def _is_pending(profile):
     return _role(profile) == "teacher" and not profile.get("teacher_approved", True)
 
@@ -54,9 +61,9 @@ def _display_name(profile):
 
 def _matches(profile, view):
     if view == "student":
-        return _role(profile) == "student"
+        return _account_type(profile) == "student"
     if view == "teacher":
-        return _role(profile) == "teacher"
+        return _account_type(profile) == "teacher"
     if view == "pending":
         return _is_pending(profile)
     if view == "admin":
@@ -66,6 +73,22 @@ def _matches(profile, view):
     return True
 
 
+def admin_login(request):
+    """The admin sign-in page. Only admin accounts can sign in here."""
+    target = request.GET.get("next", "")
+    if not (target and url_has_allowed_host_and_scheme(target, allowed_hosts={request.get_host()})):
+        target = ""
+    if request.user.is_staff:
+        return redirect(target or "admin_panel:overview")
+    error = None
+    if not settings.FIREBASE_ENABLED:
+        error = "Sign-in isn't set up yet: the Firebase files are missing on the server."
+    return render(request, "admin_panel/login.html", {
+        "form": {"non_field_errors": [error] if error else []},
+        "next": target or reverse("admin_panel:overview"),
+    })
+
+
 @staff_required
 def overview(request):
     store = get_store()
@@ -73,8 +96,9 @@ def overview(request):
     courses = store.list_courses(published_only=False)
     contact = store.list_contact_messages()
     stats = {
-        "students": sum(1 for u in users if _role(u) == "student"),
-        "teachers": sum(1 for u in users if _role(u) == "teacher"),
+        "students": sum(1 for u in users if _account_type(u) == "student"),
+        "teachers": sum(1 for u in users if _account_type(u) == "teacher"),
+        "admins": sum(1 for u in users if _account_type(u) == "admin"),
         "pending": sum(1 for u in users if _is_pending(u)),
         "courses": len(courses),
         "drafts": sum(1 for c in courses if not c.is_published),
@@ -102,7 +126,8 @@ def people(request):
         name = _display_name(profile)
         if query and query not in name.lower() and query not in profile.get("email", "").lower():
             continue
-        rows.append(dict(profile, name=name, role=_role(profile), pending=_is_pending(profile),
+        rows.append(dict(profile, name=name, role=_role(profile), account_type=_account_type(profile),
+                         pending=_is_pending(profile),
                          is_active=profile.get("is_active", True)))
     return render(request, "admin_panel/people.html", {
         "rows": rows, "view": view, "filters": PEOPLE_FILTERS, "query": request.GET.get("q", ""),
@@ -216,6 +241,7 @@ def message_action(request, message_id):
 
 urlpatterns = [
     path("", overview, name="overview"),
+    path("login/", admin_login, name="login"),
     path("people/", people, name="people"),
     path("people/<str:uid>/", person_action, name="person_action"),
     path("courses/", courses, name="courses"),
