@@ -83,7 +83,7 @@
           </ol>
 
           <div class="mt-8 flex flex-wrap gap-3">
-            <button type="submit" class="cursor-pointer rounded-[9px] border border-solid border-[#176b52] bg-[#176b52] px-[1.15rem] py-[0.75rem] text-sm font-semibold text-white hover:border-[#10513f] hover:bg-[#10513f] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4">{% if course %}Save changes{% else %}Create course{% endif %}</button>
+            <button type="submit" data-loading-text="Saving…" class="cursor-pointer rounded-[9px] border border-solid border-[#176b52] bg-[#176b52] px-[1.15rem] py-[0.75rem] text-sm font-semibold text-white hover:border-[#10513f] hover:bg-[#10513f] focus-visible:outline focus-visible:outline-[3px] focus-visible:outline-[#a77a25] focus-visible:outline-offset-4">{% if course %}Save changes{% else %}Create course{% endif %}</button>
             <a href="{% url 'teach:dashboard' %}" class="inline-block rounded-[9px] border border-solid border-[#bccfc0] px-[1.15rem] py-[0.75rem] text-sm font-semibold text-[#176b52] no-underline hover:border-[#176b52]">Cancel</a>
           </div>
         </form>

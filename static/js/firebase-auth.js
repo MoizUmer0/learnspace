@@ -7,8 +7,29 @@
 const root = document.getElementById('firebase-settings');
 const settings = JSON.parse(document.getElementById('firebase-config').textContent);
 const sdk = 'https://www.gstatic.com/firebasejs/' + root.dataset.sdkVersion;
+const loading = window.LearnSpaceLoading;
+const authButtons = document.querySelectorAll('form[data-firebase-form] [type="submit"], [data-firebase-google]');
 
-const { initializeApp } = await import(sdk + '/firebase-app.js');
+// The Firebase scripts take a moment to download. Until they're ready the
+// buttons show "Loading" so nobody presses them too early.
+authButtons.forEach(function (b) { if (loading) loading.buttonBusy(b, true, 'Loading…'); });
+function buttonsReady() {
+  authButtons.forEach(function (b) { if (loading) loading.buttonBusy(b, false); });
+}
+
+let firebaseApp, firebaseAuth;
+try {
+  firebaseApp = await import(sdk + '/firebase-app.js');
+  firebaseAuth = await import(sdk + '/firebase-auth.js');
+} catch (error) {
+  buttonsReady();
+  document.querySelectorAll('[data-firebase-error]').forEach(function (box) {
+    box.textContent = "We couldn't load the sign-in service. Check your connection and refresh the page.";
+    box.hidden = false;
+  });
+  throw error;
+}
+const { initializeApp } = firebaseApp;
 const {
   getAuth,
   setPersistence,
@@ -21,11 +42,12 @@ const {
   GoogleAuthProvider,
   signInWithPopup,
   signOut,
-} = await import(sdk + '/firebase-auth.js');
+} = firebaseAuth;
 
 const app = initializeApp(settings);
 const auth = getAuth(app);
 await setPersistence(auth, inMemoryPersistence);
+buttonsReady();
 
 const MESSAGES = {
   'auth/invalid-credential': "That email and password don't match an account.",
@@ -57,8 +79,28 @@ function clearError(form) {
   if (box) box.hidden = true;
 }
 
-function setBusy(form, busy) {
-  form.querySelectorAll('button').forEach(function (b) { b.disabled = busy; });
+const BUSY_TEXT = {
+  login: 'Signing in…',
+  register: 'Creating your account…',
+  reset: 'Sending…',
+};
+
+// Spinner on the pressed button, the other buttons disabled, and the loading
+// bar at the top of the page.
+function setBusy(form, busy, button) {
+  const card = form.closest('[data-firebase-card]') || form;
+  const pressed = button || form.querySelector('[type="submit"]');
+  card.querySelectorAll('button').forEach(function (b) {
+    if (b !== pressed) b.disabled = busy;
+  });
+  if (loading) {
+    loading.buttonBusy(pressed, busy, pressed && pressed.dataset.firebaseGoogle !== undefined
+      ? 'Connecting to Google…'
+      : BUSY_TEXT[form.dataset.firebaseForm]);
+    if (busy) loading.start(); else loading.stop();
+  } else if (pressed) {
+    pressed.disabled = busy;
+  }
   form.setAttribute('aria-busy', busy ? 'true' : 'false');
 }
 
@@ -98,14 +140,14 @@ function value(form, name) {
   return field.value.trim();
 }
 
-async function run(form, task) {
+async function run(form, task, button) {
   clearError(form);
-  setBusy(form, true);
+  setBusy(form, true, button);
   try {
     await task();
   } catch (error) {
+    setBusy(form, false, button);
     showError(form, messageFor(error));
-    setBusy(form, false);
   }
 }
 
@@ -163,7 +205,7 @@ document.querySelectorAll('[data-firebase-google]').forEach(function (button) {
       if (form.dataset.firebaseForm === 'register') extra.interest = value(form, 'interest');
       if (form.dataset.firebaseForm === 'login') extra.remember = value(form, 'remember_me');
       await startSession(form, cred.user, extra);
-    });
+    }, button);
   });
 });
 
