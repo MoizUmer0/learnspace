@@ -7,7 +7,10 @@ environment variables, with safe defaults for local development.
 
 import json
 import os
+import sys
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 
@@ -144,6 +147,20 @@ _default_key = BASE_DIR / "firebase-service-account.json"
 FIREBASE_CREDENTIALS = os.environ.get("FIREBASE_CREDENTIALS") or (str(_default_key) if _default_key.exists() else "")
 
 FIREBASE_ENABLED = bool(FIREBASE_WEB_CONFIG and FIREBASE_CREDENTIALS)
+
+if FIREBASE_CREDENTIALS:
+    import importlib.util
+
+    if importlib.util.find_spec("firebase_admin") is None:
+        # Usually means the server was started with the computer's own Python
+        # instead of the project's virtual environment.
+        raise ImproperlyConfigured(
+            "The firebase-admin package isn't installed for this Python ("
+            + sys.executable
+            + "). Start the site with the project's virtual environment: "
+            r".venv\Scripts\python manage.py runserver"
+            " (or run 'pip install -r requirements.txt' first)."
+        )
 
 # Where courses, enrolments and contact messages are kept: "firestore" when a
 # service account key is set up, otherwise "memory" (lost on restart; for

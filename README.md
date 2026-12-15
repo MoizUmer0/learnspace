@@ -41,7 +41,7 @@ There's no `migrate` step: Django has no database here, so there are no
 migrations. If an old `db.sqlite3` file is still in the folder you can delete
 it, because nothing uses it.
 
-Run the tests with `python manage.py test` (33 tests). They use an in-memory copy of the
+Run the tests with `python manage.py test` (38 tests). They use an in-memory copy of the
 data and never touch your real Firestore database.
 
 ## Pages
@@ -151,9 +151,14 @@ script in `templates/base.html` with a proper Tailwind build.
 
 ## Troubleshooting
 
+- **Sign-in or sign-up doesn't work, or the server stops with "The
+  firebase-admin package isn't installed".** The server was started with the
+  computer's own Python instead of the project's `.venv`. Start it with
+  `.venv\Scripts\python manage.py runserver`. In VS Code, pick the `.venv`
+  interpreter (Ctrl+Shift+P, "Python: Select Interpreter").
 - **"Your sign-in could not be confirmed. Please try again."** Check the
-  computer's clock first. Firebase rejects sign-in tokens when the clock is
-  more than a minute off ("Token used too early" in the server log). On
+  computer's clock first. The site accepts a clock up to five minutes slow,
+  but no more ("Token used too early" in the server log). On
   Windows, open Settings > Time & language > Date & time and press
   **Sync now**.
 - **`runserver` fails with `AttributeError: module 'accounts.models' has no

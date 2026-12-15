@@ -1,10 +1,12 @@
 """The Firebase Admin SDK: checks ID tokens sent by the browser, and gives
 learnspace/store.py its connection to Firestore."""
 
+import logging
 import threading
 
 from django.conf import settings
 
+logger = logging.getLogger(__name__)
 _lock = threading.Lock()
 _app = None
 
@@ -39,4 +41,50 @@ def verify_id_token(id_token):
 
     if not id_token:
         raise ValueError("No ID token was sent.")
-    return auth.verify_id_token(id_token, app=get_app(), check_revoked=True, clock_skew_seconds=10)
+    app = get_app()
+    try:
+        return auth.verify_id_token(id_token, app=app, check_revoked=True, clock_skew_seconds=60)
+    except auth.InvalidIdTokenError as exc:
+        if "used too early" not in str(exc):
+            raise
+        # This computer's clock is behind Google's. The Admin SDK allows at
+        # most 60 seconds, so check the token again with a wider allowance.
+        return _verify_with_slow_clock(id_token, app)
+
+
+# How far behind this computer's clock may be before sign-in fails.
+MAX_CLOCK_SKEW_SECONDS = 300
+
+
+def _verify_with_slow_clock(id_token, app):
+    """The same checks as auth.verify_id_token(check_revoked=True): Google's
+    signature, this project as audience and issuer, the user still enabled and
+    the token not revoked. Only the time allowance is wider."""
+    import google.auth.transport.requests
+    from firebase_admin import auth
+    from google.oauth2 import id_token as google_id_token
+
+    project_id = app.project_id
+    claims = google_id_token.verify_firebase_token(
+        id_token,
+        google.auth.transport.requests.Request(),
+        audience=project_id,
+        clock_skew_in_seconds=MAX_CLOCK_SKEW_SECONDS,
+    )
+    if claims.get("iss") != f"https://securetoken.google.com/{project_id}":
+        raise ValueError("The ID token was issued for another Firebase project.")
+    uid = claims.get("sub")
+    if not isinstance(uid, str) or not uid or len(uid) > 128:
+        raise ValueError("The ID token has no valid user ID.")
+    user = auth.get_user(uid, app=app)
+    if user.disabled:
+        raise auth.UserDisabledError("This user account has been disabled.")
+    valid_since = user.tokens_valid_after_timestamp  # milliseconds
+    if valid_since and claims.get("auth_time", 0) * 1000 < valid_since:
+        raise auth.RevokedIdTokenError("The ID token has been revoked.")
+    logger.warning(
+        "This computer's clock is behind Google's; sign-in was accepted with a "
+        "wider time allowance. Sync the clock to fix this."
+    )
+    claims["uid"] = uid
+    return claims
