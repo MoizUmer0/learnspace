@@ -8,3 +8,6 @@ staticfiles/
 # Firebase keys: never commit these
 firebase-service-account.json
 firebase-web-config.json
+
+.vercel
+.env*

@@ -1,0 +1,11 @@
+.venv/
+venv/
+__pycache__/
+*.pyc
+staticfiles/
+.env
+db.sqlite3
+firebase-service-account.json
+firebase-web-config.json
+.env*.local
+.vercel
