@@ -109,7 +109,7 @@ learnspace/         (this repository)
 
 ## Firebase
 
-The Firebase project is **learnspace** (project ID `learnspace-f99e7`), on the
+The Firebase project is **learningSpace** (project ID `learningspace-1f579`), on the
 free Spark plan. It has:
 
 - **Authentication** with Email/Password and Google sign-in turned on, and
@@ -160,6 +160,17 @@ Django. Django checks it with the Firebase Admin SDK, creates or updates the
 student's document in `users`, and stores only their Firebase user ID in a
 signed session cookie. Each page load reads their profile from Firestore.
 
+## Live site (Vercel)
+
+The site runs on Vercel at **https://learnspace-six.vercel.app** (project
+`learnspace`). The GitHub repo is connected, so every push to `main` deploys
+to production automatically. Vercel installs `requirements.txt`, runs
+`collectstatic` and serves the static files itself (`vercel.json` marks the
+project as Django). Its environment variables hold `DJANGO_SECRET_KEY`,
+`FIREBASE_WEB_CONFIG` and `FIREBASE_SERVICE_ACCOUNT` (the key file's JSON), so
+the key files are never uploaded. A new Vercel domain has to be added to the
+authorized domains in Firebase Authentication before sign-in works there.
+
 ## Settings for a live server
 
 | Variable | What it does |
@@ -170,7 +181,7 @@ signed session cookie. Each page load reads their profile from Firestore.
 | `DJANGO_CSRF_TRUSTED_ORIGINS` | e.g. `https://learnspace.example.com` |
 | `DJANGO_EMAIL_BACKEND`, `DJANGO_EMAIL_HOST`, `DJANGO_EMAIL_PORT`, `DJANGO_EMAIL_HOST_USER`, `DJANGO_EMAIL_HOST_PASSWORD`, `DJANGO_EMAIL_USE_TLS`, `DJANGO_DEFAULT_FROM_EMAIL` | Mail server for contact notifications |
 | `DJANGO_CONTACT_NOTIFY_EMAIL` | Where to send a copy of each contact message |
-| `FIREBASE_WEB_CONFIG`, `FIREBASE_CREDENTIALS` | Instead of the two Firebase files |
+| `FIREBASE_WEB_CONFIG`, `FIREBASE_SERVICE_ACCOUNT` (key JSON) or `FIREBASE_CREDENTIALS` (key path) | Instead of the two Firebase files |
 
 Before going live, also run `python manage.py collectstatic`, use a
 production server such as gunicorn or waitress, and replace the Tailwind CDN
