@@ -25,7 +25,10 @@ SECRET_KEY = os.environ.get(
     "django-insecure-dev-only-change-me-learnspace",
 )
 
-DEBUG = env_bool("DJANGO_DEBUG", True)
+# Vercel sets VERCEL=1 on its build and servers.
+ON_VERCEL = bool(os.environ.get("VERCEL"))
+
+DEBUG = env_bool("DJANGO_DEBUG", not ON_VERCEL)
 
 ALLOWED_HOSTS = [
     h.strip()
@@ -38,6 +41,11 @@ CSRF_TRUSTED_ORIGINS = [
     for o in os.environ.get("DJANGO_CSRF_TRUSTED_ORIGINS", "").split(",")
     if o.strip()
 ]
+
+if ON_VERCEL:
+    # Every Vercel address of this project (production and previews).
+    ALLOWED_HOSTS.append(".vercel.app")
+    CSRF_TRUSTED_ORIGINS.append("https://*.vercel.app")
 
 INSTALLED_APPS = [
     "django.contrib.messages",
@@ -125,8 +133,9 @@ if not DEBUG:
 #   1. The web app config from the Firebase console, either in the
 #      FIREBASE_WEB_CONFIG variable (as JSON) or in firebase-web-config.json
 #      next to manage.py.
-#   2. A service account key, either at the path in FIREBASE_CREDENTIALS or in
-#      firebase-service-account.json next to manage.py. Keep this file secret.
+#   2. A service account key: its JSON in FIREBASE_SERVICE_ACCOUNT, a path in
+#      FIREBASE_CREDENTIALS, or firebase-service-account.json next to
+#      manage.py. Keep it secret.
 # Without them nobody can sign in, and data is only kept in memory.
 # ---------------------------------------------------------------------------
 
@@ -143,8 +152,13 @@ def _load_firebase_web_config():
 
 FIREBASE_WEB_CONFIG = _load_firebase_web_config()
 
+# On a host such as Vercel, put the whole key file's JSON in the
+# FIREBASE_SERVICE_ACCOUNT variable instead of uploading the file.
 _default_key = BASE_DIR / "firebase-service-account.json"
-FIREBASE_CREDENTIALS = os.environ.get("FIREBASE_CREDENTIALS") or (str(_default_key) if _default_key.exists() else "")
+if os.environ.get("FIREBASE_SERVICE_ACCOUNT"):
+    FIREBASE_CREDENTIALS = json.loads(os.environ["FIREBASE_SERVICE_ACCOUNT"])
+else:
+    FIREBASE_CREDENTIALS = os.environ.get("FIREBASE_CREDENTIALS") or (str(_default_key) if _default_key.exists() else "")
 
 FIREBASE_ENABLED = bool(FIREBASE_WEB_CONFIG and FIREBASE_CREDENTIALS)
 
